@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "aws-docs": {
+      "command": "uvx",
+      "args": [
+        "awslabs.aws-documentation-mcp-server@latest"
+      ],
+      "env": {
+        "FASTMCP_LOG_LEVEL": "ERROR"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "read_documentation",
+        "search_documentation"
+      ]
+    },
+    "aws": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@anthropic/agent-toolkit-for-aws@latest"
+      ],
+      "env": {
+        "AWS_REGION": "eu-west-1",
+        "AWS_PROFILE": "default",
+        "AWS_MCP_ALLOW_SENSITIVE_DATA_ACCESS": "true"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
