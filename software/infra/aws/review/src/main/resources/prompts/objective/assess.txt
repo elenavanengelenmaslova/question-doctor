@@ -1,0 +1,9 @@
+Assess the LEARNING OBJECTIVE ALIGNMENT of this question.
+
+This dimension runs only when a domain, skill, or learning objective is supplied. Decide whether the
+question actually tests the supplied objective, and nothing materially outside it.
+
+Question stem:
+{{STEM}}
+
+{{SHARED_RULES}}

@@ -1,0 +1,10 @@
+Assess the REFERENCE MATERIAL SUPPORT for this question.
+
+This dimension runs only when supporting documentation, examples, or rubrics are supplied. Decide
+whether the correct answer and explanations are supported by the supplied reference material. Set the
+evidence basis to SUPPLIED_GUIDELINES and cite which supplied material supports your judgment.
+
+Question stem:
+{{STEM}}
+
+{{SHARED_RULES}}

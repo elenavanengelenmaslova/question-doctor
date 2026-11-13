@@ -1,0 +1,9 @@
+Assess the ANSWER AND DISTRACTOR QUALITY of this question.
+
+Decide whether the distractors are plausible for the intended level, and whether the correct answer is
+obvious only because the other options are unrealistic. Flag artificially complicated distractors.
+
+Question stem:
+{{STEM}}
+
+{{SHARED_RULES}}

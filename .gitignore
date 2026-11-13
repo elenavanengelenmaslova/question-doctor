@@ -25,3 +25,27 @@ replay_pid*
 
 # Kotlin Gradle plugin data, see https://kotlinlang.org/docs/whatsnew20.html#new-directory-for-kotlin-data-in-gradle-projects
 .kotlin/
+
+# Gradle
+.gradle/
+build/
+
+# Allow the Gradle wrapper jar (needed to build after clone) despite the *.jar rule above
+!gradle/wrapper/gradle-wrapper.jar
+
+# SAM / AWS
+.aws-sam/
+samconfig.local.toml
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store

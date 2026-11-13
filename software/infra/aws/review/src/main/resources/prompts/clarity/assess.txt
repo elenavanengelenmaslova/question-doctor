@@ -1,0 +1,9 @@
+Assess the CLARITY AND AMBIGUITY of this question.
+
+Decide whether the stem is unambiguous, well scoped, and free of unintended clues (grammatical cues,
+option length tells, absolute-word giveaways).
+
+Question stem:
+{{STEM}}
+
+{{SHARED_RULES}}

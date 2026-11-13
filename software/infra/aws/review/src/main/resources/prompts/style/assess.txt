@@ -1,0 +1,11 @@
+Assess the EXAM STYLE ALIGNMENT of this question.
+
+Decide whether the wording, terminology, scenario complexity, length, option realism, and
+scenario-based vs. knowledge-based choice match the expected style of the target exam, and whether it
+is consistent with the requested format. For example, an AWS certification question should read like an
+AWS exam item, not generic trivia.
+
+Question stem:
+{{STEM}}
+
+{{SHARED_RULES}}

@@ -1,0 +1,5 @@
+# W3005 fires only on resources SAM auto-generates from the Api Auth/UsagePlan block
+# (the usage plan and usage-plan key), not on anything in this template. Ignore it so the
+# mandated `sam validate --lint` exits clean.
+ignore_checks:
+  - W3005
