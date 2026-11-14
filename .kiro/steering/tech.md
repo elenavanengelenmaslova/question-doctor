@@ -17,6 +17,9 @@ the convention; when this document is silent, defer to the MockNest conventions.
 - **AI (Stage 1):** structured review prompts over Bedrock (JSON-schema-constrained output)
 - **AI (Stage 2+):** Koog strategy graphs for agent-based evaluation policies, on top of the Stage-1
   prompts (same pattern as MockNest / Examspresso)
+- **AI eval framework:** Dokimos (`dev.dokimos:*`), **test source set only** — outcome evals + the
+  LLM-as-a-judge for semantic checks and judge calibration, via the `dokimos-koog` integration. Never
+  on the production request path. See `testing-and-evals.md`.
 - **Cloud:** AWS (Lambda, API Gateway, Bedrock, CloudWatch; S3/DynamoDB only if a later stage needs
   persistence — Stage 1 is stateless)
 - **Lambda architecture:** ARM64 (Graviton) — `Architectures: [arm64]`
