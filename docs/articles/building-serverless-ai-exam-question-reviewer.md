@@ -137,11 +137,27 @@ Organize around the Kiroween judging prompts so nothing is missed. Use TODO unti
 - **Spec-driven development.** <!-- TODO: how the Stage 1 spec (requirements -> design -> tasks) shaped
   implementation vs. ad-hoc "vibe coding", and what that caught early. Fill in once the spec exists. -->
   TODO — the Stage 1 spec is not written yet.
-- **Agent hooks.** <!-- TODO: the PreToolUse Security Review hook (.kiro/hooks/security-review.json) —
-  why PreToolUse over Stop (it reviews the pending write so a risky change can be corrected before it
-  lands), the tight write-tool matcher, and the IAM-least-privilege / no-persisted-PII / no-secrets
-  focus. A concrete example of it catching something belongs here once it happens. -->
-  TODO.
+- **Agent hooks.** Three hooks, each narrow and non-recursive (see `.kiro/hooks/`):
+  - `security-review` (PreToolUse, write tools only) — reviews the *pending* write for
+    IAM-least-privilege / no-persisted-PII / no-secrets so a risky change is caught before it lands;
+    chosen over a Stop hook so it can correct, and over a per-save hook so it doesn't fire 30× per
+    feature. <!-- TODO: a concrete example of it flagging something once that happens. -->
+  - `article-maintenance` (PostTaskExec) — updates this living article after a spec task completes,
+    skipping doc-only tasks so it never recurses on itself.
+  - `security-scan-advisor` (PostFileSave on the SAM template + handler/api files) — the cost gate for
+    the paid AWS Security Agent scan: it decides whether a saved change actually touched the security
+    surface, and if so explains *why* and asks for approval before any billable scan runs. It never
+    scans on its own.
+  TODO — add a concrete firing example for each once there is history.
+- **Layered security (three complementary mechanisms).** <!-- TODO: expand with real findings. The
+  deliberate design: (1) the PreToolUse hook = free, inline, per-write judgment; (2) the custom
+  `security-architecture-reviewer` agent = free, on-demand deep review in chat; (3) the AWS Security
+  Agent Power (AWS Continuum) = the paid, periodic deep scan + design threat-model, gated by the
+  security-scan-advisor hook and run only at milestones (recommended: once when the handler + SAM IAM
+  are implemented and building, and a differential scan before going public). Billing note: the AWS
+  Security Agent bills per scan, so it is approval-gated and NOT tied to the (frequent) deploys. -->
+  TODO — the AWS Security Agent Power is planned, not yet installed or run; record its first real
+  findings (what it caught in the IAM/handler and how it was fixed) once a scan happens.
 - **MCP.** <!-- TODO: which MCP servers extended Kiro (e.g. AWS Documentation MCP for current Bedrock /
   Lambda / IAM guidance) and what that enabled that would otherwise have been manual. -->
   TODO — pending MCP setup/approval.
@@ -155,12 +171,15 @@ Organize around the Kiroween judging prompts so nothing is missed. Use TODO unti
   personal cross-project *preferences* live in Memory; no secrets ever go in Memory. (TODO: concrete
   example once a captured memory demonstrably helps.)
 - **Kiro powers.** <!-- TODO: which powers were used and the bundled expertise they brought:
-  - AWS SAM Kiro Power (official) — SAM template authoring/validation for the IaC.
+  - kotlin-sam-least-privilege — our own power: Kotlin->SAM least-privilege IAM review (built with
+    power-builder; a good "we built our own power" angle for the write-up).
   - aws-serverless-kiro-power (Gunnar Grosch) — Lambda / SAM / API Gateway serverless development.
-  - Postman — API-testing the /review endpoint.
-  - (optional) a custom Kotlin->SAM least-privilege IAM power, if built.
-  Explain what each made easier that would otherwise have been manual. -->
-  TODO — powers to be installed with user approval.
+  - AWS SAM Kiro Power (official) — SAM template authoring/validation for the IaC.
+  - power-builder — used to scaffold our own power above.
+  - AWS Security Agent (AWS Continuum) — milestone code/design security scans (see layered security).
+  Explain what each made easier that would otherwise have been manual.
+  NOTE: Postman is installed but NOT used for this project's API testing — do not document it here. -->
+  TODO — record real usage of each once the build is underway.
 - **Property-based testing.** <!-- TODO: if PBT is used for domain invariants (e.g. the evidence-basis /
   confidence rule in Assessment, or applicable-dimension selection), what it caught beyond example
   tests. -->

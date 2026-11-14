@@ -100,14 +100,63 @@ These are blocked for the agent by permission rules or are UI-only; do them your
    ```
    Note: `aws-docs` needs `uvx` (install `uv`) and does NOT touch your AWS account (docs only).
 
-3. **Install Powers via the Powers panel** (UI-only; no install tool). `action=configure` opens it, or
-   click the Powers icon → Add Custom Power:
-   - Local directory: `powers/kotlin-sam-least-privilege` (our custom power, already in the repo).
-   - AWS SAM Kiro Power (official) and aws-serverless-kiro-power (Gunnar Grosch) from their repos.
+3. **Install Powers via the Powers panel** (UI-only; no install tool). Four powers total — see the
+   "Powers to install" section below for exact steps, sources, cost, and AWS-access notes.
 
-4. **Enable Memory** and paste the two preference strings (see the Memory section above).
+4. **Enable Memory** — DONE (enabled in "use and learn" mode; see the Memory section above).
 
 AWS profile/region confirmed available: profile `default`, region `eu-west-1` (matches steering).
+
+## Powers to install (4 total)
+
+Install all via the Powers panel: `action=configure` (or click the Powers icon in the sidebar) → "Add
+Custom Power". There is no agent install tool; this is UI-only. Install only from trusted sources —
+there was a Kiro CVE where a malicious repo could repoint the Powers registry, so be on a patched Kiro.
+
+Final chosen set — six powers:
+
+| # | Power | Source | Cost | AWS access | Why |
+|---|-------|--------|------|------------|-----|
+| 1 | kotlin-sam-least-privilege (our own) | Local dir: `powers/kotlin-sam-least-privilege` (not in any registry) | free | none | Kotlin→SAM least-privilege IAM review |
+| 2 | aws-serverless-kiro-power (Gunnar Grosch) | Powers **registry** if present, else GitHub gunnargrosch/aws-serverless-kiro-power | free | none to install | Lambda / SAM / API Gateway serverless dev |
+| 3 | AWS SAM Kiro Power (official) | Powers **registry** (search "SAM") | free | none to install | SAM template authoring + `sam` workflows |
+| 4 | power-builder | already installed | free | none | building/maintaining our own powers (used to scaffold #1) |
+| 5 | AWS Security Agent (AWS Continuum) | Powers **registry** (install from registry, not GitHub) | **BILLS PER SCAN** | yes — scans run against your AWS account | Milestone code + design security scans (NOT the "AWS Security Analyzer", which audits deployed resources — deferred to Stage 2+) |
+| 6 | Postman | already installed | free | none | Installed, but NOT used for this project's API testing — do NOT document in the Kiroween write-up |
+
+Prefer the registry over a GitHub URL whenever the power is listed there — it is the Kiro-vetted source
+and avoids the untrusted-repo registry-repoint CVE. Only #1 must come from the local directory.
+Note: chose **AWS Security Agent** (scans source code + design docs, pre-deploy) over **AWS Security
+Analyzer** (audits deployed AWS resources) — the latter is a Stage 2+ posture concern once there is
+stateful infra to audit.
+
+Steps for each:
+1. Open Powers panel (`action=configure` or the Powers sidebar icon).
+2. Click "Add Custom Power".
+3. For #1 choose "Local Directory" and paste the absolute path
+   `/Users/e.maslova/Kiro/question-doctor/powers/kotlin-sam-least-privilege`.
+   For #2–#4 add from the registry/repo source in the table.
+4. Confirm it appears under "Installed Powers" as Active.
+
+Also required for the `aws-docs` MCP server (separate from powers): install `uv`/`uvx` so
+`uvx awslabs.aws-documentation-mcp-server@latest` can run.
+
+### AWS Security Agent — cost-gated usage (power #4)
+
+- **Do NOT tie it to deploys** (deploys are frequent; the scan bills per run). Run it when the
+  **security surface** changes, not on every deploy.
+- The `security-scan-advisor` hook (PostFileSave on `template.yaml` + handler/api files) watches for
+  surface changes and, when it sees one, explains why and **asks for approval** before any scan —
+  it never scans on its own.
+- Recommended milestones:
+  1. **One code scan** once the `ReviewHandler` + SAM IAM are implemented and the build is green
+     (highest value: real IAM/endpoint/input surface, cheapest to fix). If you pay for only one, this.
+  2. *(optional)* **Threat-model scan of the design doc** once the Stage 1 design exists (different
+     scan type; good breadth for the write-up).
+  3. *(optional)* **Differential scan** right before going public / submitting (cheap final gate on
+     what changed).
+- Record each scan's real findings here (what it caught, what was fixed) — that is the honest material
+  for the article's layered-security section.
 
 ## Useful references
 
