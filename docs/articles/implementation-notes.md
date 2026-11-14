@@ -139,7 +139,48 @@ Steps for each:
 4. Confirm it appears under "Installed Powers" as Active.
 
 Also required for the `aws-docs` MCP server (separate from powers): install `uv`/`uvx` so
-`uvx awslabs.aws-documentation-mcp-server@latest` can run.
+`uvx awslabs.aws-documentation-mcp-server@latest` can run. VERIFIED `uvx` is currently MISSING on this
+machine — install `uv` first: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+
+### AWS Agent Toolkit — setup DONE (what the agent did vs. what is left for the user)
+
+Status: the Agent Toolkit MCP (`aws-mcp`) is installed and verified working.
+
+Done by the agent (all non-interactive, verified):
+1. Installed `uv`/`uvx` (`curl -LsSf https://astral.sh/uv/install.sh | sh`).
+2. Installed the official AWS CLI v2.40.3 to `~/.local/bin` (`curl -fsSL
+   https://awscli.amazonaws.com/v2/install.sh | bash`). The pre-existing Homebrew CLI (2.34.56) lacked
+   the `agent-toolkit` subcommand — that was the whole blocker. `~/.local/bin` is on PATH in `~/.zshrc`
+   (already present), so new shells resolve the right CLI.
+3. Ran the wizard non-interactively: `aws configure agent-toolkit --yes --region us-east-1 --profile
+   default` (exit 0). It installed 25 AWS skills into `~/.kiro/skills` and wrote the `aws-mcp` entry
+   into the USER-level `~/.kiro/settings/mcp.json`.
+4. Verified: `aws agent-toolkit list-available-skills` returns the catalog, and `uvx
+   mcp-proxy-for-aws@latest --help` resolves/runs (75 pkgs installed) — the server launches.
+
+The real `aws-mcp` entry (written by the toolkit, confirming the earlier review comment's format):
+`uvx mcp-proxy-for-aws@latest https://aws-mcp.us-east-1.api.aws/mcp --metadata INSTALL_SOURCE=aws-cli`.
+NOTE: the us-east-1 endpoint is the toolkit *service* location, NOT the resource region — Lambda/Bedrock
+stay eu-west-1, no steering conflict.
+
+Earlier belief corrected: I had said the toolkit couldn't be installed and that the npx entry was
+"wrong shape to guess." Reality: the blocker was purely PATH (Homebrew CLI shadowing the toolkit CLI),
+and the toolkit's real entry is exactly the `mcp-proxy-for-aws` launcher.
+
+Left for the user (both are `.kiro/settings/` edits — agent is permission-denied):
+- WORKSPACE `question-doctor/.kiro/settings/mcp.json`: DELETE the dead `aws` (npx
+  `@anthropic/agent-toolkit-for-aws` — 404 package) entry; keep `aws-docs`. The toolkit wrote to the
+  USER-level file, so the workspace dead entry is still there.
+- Optional, USER `~/.kiro/settings/mcp.json`: add `"env": { "AWS_MCP_PROXY_PROFILES": "default" }` to
+  the `aws-mcp` entry to pin the profile explicitly (it currently falls back to `default`, which is your
+  working static-key profile, so it likely works as-is).
+
+Credentials note: you wanted to switch to the recommended SSO (`aws login`), but `aws login` is not
+available for this account (errors), and the toolkit authenticates fine via the existing static-key
+`default` profile — so SSO is not required here.
+
+Step 7 (AWS rules into `.kiro/steering/`) was NOT performed — review before adding always-on AWS
+steering (keep steering lean).
 
 ### AWS Security Agent — cost-gated usage (power #4)
 

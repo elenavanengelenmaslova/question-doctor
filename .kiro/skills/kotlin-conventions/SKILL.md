@@ -95,10 +95,26 @@ data class ReviewReport(val assessments: List<Assessment>)
 ## Error handling (`runCatching`, not try/catch/finally)
 - **Never swallow exceptions silently** — always log at ≥ WARN before handling.
 - Always pass the exception object to the logger (full stack trace), never just `exception.message`.
+- **Cancellation-safety (critical — our ports are `suspend`).** `runCatching` catches `Throwable`, so
+  it also swallows `CancellationException` (breaks coroutine cancellation / structured concurrency) and
+  `Error` (e.g. `OutOfMemoryError`, which should never be turned into a fallback). The Kotlin stdlib has
+  no cancellation-safe variant, so use this project extension instead of bare `runCatching` around any
+  suspend/IO call, and rethrow non-`Exception` throwables and cancellation:
+
+  ```kotlin
+  // in a small util (e.g. domain or a shared util module), used everywhere instead of runCatching:
+  inline fun <T, R> T.runCatchingCancellable(block: T.() -> R): Result<R> =
+      runCatching(block).onFailure { t ->
+          if (t is CancellationException || t !is Exception) throw t   // rethrow cancellation + Errors
+      }
+  ```
+
+  Rationale: only genuine `Exception`s become a `Result.failure` to log/fall back on; cancellation and
+  `Error`/other `Throwable`s propagate so the coroutine cancels and fatal errors are not masked.
 - **Scope-function style** for a single call that may fail (often an expected/recoverable failure):
 
   ```kotlin
-  bedrockClient.runCatching { converse(request) }
+  bedrockClient.runCatchingCancellable { converse(request) }
       .onFailure { e -> logger.warn(e) { "Converse failed for dimension=$dimension" } }
       .getOrNull()
   ```
@@ -106,12 +122,12 @@ data class ReviewReport(val assessments: List<Assessment>)
 - **Traditional style** for a block of multiple operations or more complex control flow:
 
   ```kotlin
-  runCatching {
+  runCatchingCancellable {
       val response = bedrockClient.converse(request)
       parseAssessment(response)          // may also throw
   }.onFailure { e ->
       logger.error(e) { "Review failed for dimension=$dimension" }
-  }.getOrElse { fallbackAssessment(dimension) }   // fail safe, never rethrow blindly
+  }.getOrElse { fallbackAssessment(dimension) }   // fail safe for real Exceptions; cancellation rethrown
   ```
 
 - Choose by context: scope-function style for a single method call, traditional `runCatching { ... }`

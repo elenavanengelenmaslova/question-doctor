@@ -58,8 +58,18 @@ policy with extra permissions.
 
 ### Pattern: logs scoped to the function's own group
 
-Let SAM create the function's log group with explicit retention; if writing a log policy by hand, scope
-it to that function's `log-group` ARN, not `arn:aws:logs:*:*:*`.
+Declare an explicit `AWS::Logs::LogGroup` for the function with `RetentionInDays` set — do not rely on
+SAM's implicit, auto-created log group, which has **no retention** (logs kept forever = cost and a
+data-retention concern). Name the group to match the function (`/aws/lambda/<function-name>`). If you
+also write a log policy by hand, scope it to that function's `log-group` ARN, not `arn:aws:logs:*:*:*`.
+
+```yaml
+ReviewFunctionLogGroup:
+  Type: AWS::Logs::LogGroup
+  Properties:
+    LogGroupName: !Sub "/aws/lambda/questiondoctor-review"
+    RetentionInDays: !Ref LogRetentionDays   # explicit retention, not unbounded
+```
 
 ### Pattern: least-privilege checklist for review
 

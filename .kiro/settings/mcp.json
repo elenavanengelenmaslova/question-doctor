@@ -13,20 +13,7 @@
         "read_documentation",
         "search_documentation"
       ]
-    },
-    "aws": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@anthropic/agent-toolkit-for-aws@latest"
-      ],
-      "env": {
-        "AWS_REGION": "eu-west-1",
-        "AWS_PROFILE": "default",
-        "AWS_MCP_ALLOW_SENSITIVE_DATA_ACCESS": "true"
-      },
-      "disabled": false,
-      "autoApprove": []
     }
+
   }
 }

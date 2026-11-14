@@ -14,11 +14,14 @@ layers, following the approach in
 ## The three-layer testing pyramid for the review engine
 
 ### Bottom — graph/structure tests and focused prompt evals (cheap, no model cost)
-- **Deterministic structure first.** Wherever code knows the answer, use code — never ask the model.
-  For QuestionDoctor that means: a `MULTIPLE_CHOICE` question has exactly one correct option, a
-  `MULTIPLE_RESPONSE` question has two or more, option ids are unique, the stem is non-empty, and the
-  applicable-dimension selection (`ApplicableDimensions`) matches the supplied `ExamContext`. These run
-  in the normal build with no Bedrock call.
+- **Deterministic structure first (planned — not yet implemented).** Wherever code knows the answer,
+  use code — never ask the model. For QuestionDoctor this is intended to mean: a `MULTIPLE_CHOICE`
+  question has exactly one correct option, a `MULTIPLE_RESPONSE` question has two or more, option ids
+  are unique, and the stem is non-empty — and these structural checks must run **before** any Bedrock
+  call, dropping an invalid question without spending a model call. **None of these validators exist
+  yet.** `ApplicableDimensions` (dimension selection from the supplied `ExamContext`) is implemented
+  and unit-testable today, but it is not a structural *validator* and does not gate the Bedrock call.
+  When built, the structural checks run in the normal build with no Bedrock call.
 - **Topology tests (Stage 2+, when the review runs as a Koog strategy graph).** Assert the wiring —
   which nodes exist, reachability, and which edge a node takes for a given output (retry/self-correction
   boundaries especially) — without running node bodies or calling a model. A result-only test can pass
@@ -63,8 +66,10 @@ layers, following the approach in
   `INSUFFICIENT_BASIS`) is exactly the "verified evidence vs. model judgment" line this testing
   approach insists on. Evals must check that the engine labels judgments honestly, not just that it
   returns an answer.
-- Deterministic structural validation (Stage 1) and AI review are **complementary**: structure is
-  checked with code before spending a Bedrock call; meaning is checked with the model.
+- Deterministic structural validation (planned for Stage 1) and AI review are designed to be
+  **complementary**: once the structural validators are built, structure is checked with code before
+  spending a Bedrock call, and meaning is checked with the model. The structural validators are not
+  implemented yet (see the Bottom-layer note above).
 
 ## Frameworks: Koog and Dokimos
 

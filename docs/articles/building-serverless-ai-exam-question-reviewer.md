@@ -158,9 +158,19 @@ Organize around the Kiroween judging prompts so nothing is missed. Use TODO unti
   Security Agent bills per scan, so it is approval-gated and NOT tied to the (frequent) deploys. -->
   TODO — the AWS Security Agent Power is planned, not yet installed or run; record its first real
   findings (what it caught in the IAM/handler and how it was fixed) once a scan happens.
-- **MCP.** <!-- TODO: which MCP servers extended Kiro (e.g. AWS Documentation MCP for current Bedrock /
-  Lambda / IAM guidance) and what that enabled that would otherwise have been manual. -->
-  TODO — pending MCP setup/approval.
+- **MCP.** Two MCP servers extend Kiro:
+  - **AWS Documentation MCP (`aws-docs`)** — current AWS docs for Bedrock / Lambda / IAM / SDK, so the
+    agent cites live documentation instead of relying on stale training knowledge.
+  - **AWS Agent Toolkit MCP (`aws-mcp`)** — set up (via the AWS CLI Agent Toolkit) to **connect Kiro to
+    our AWS account** so it can inspect resources and read CloudWatch logs from the IDE. This is the
+    "deploy + debug without a pipeline" enabler for Stage 1: we `sam deploy` by hand, then let Kiro
+    investigate the deployed stack and logs directly rather than copy-pasting log output into chat.
+    Honest scope: access is limited to the configured AWS profile's IAM permissions, and MCP actions
+    surface for approval — the toolkit is not a blanket "do anything safely" grant. (Our setup uses a
+    static-key profile; the toolkit's recommended path is short-lived SSO sessions, which this account
+    did not have available.)
+  <!-- TODO: add a concrete "Kiro read the logs / found X in the deployed stack" example once Stage 1
+  is deployed. Also note the toolkit auto-installed 25 AWS skills into ~/.kiro/skills. -->
 - **Native Memory.** Enabled in "use and learn" mode — Kiro both recalls stored preferences and
   captures new durable context as the work proceeds (distinct from the version-controlled steering
   files). <!-- TODO: expand with how it played out in practice — which captured memories actually
