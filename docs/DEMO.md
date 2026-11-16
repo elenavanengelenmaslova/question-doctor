@@ -1,117 +1,167 @@
-# QuestionDoctor — Recording a Transparent Demo
+# QuestionDoctor — Raw-curl Demo Walkthrough
 
-This guide records a short, honest demo of the deployed IAM/SigV4 review API:
-a SnapStart cold-start warmup, an unsigned request rejected with HTTP 403, and a
-SigV4-signed request returning HTTP 200 with a `ReviewReport`.
+This is a transparent, copy-pasteable demo of the deployed IAM/SigV4 review API.
+Every command shown on camera is a plain `curl` — no wrapper script. The only
+sensitive things (credentials and the endpoint URL) are put into shell
+**variables off camera**, so the on-camera commands are short, readable, and
+never print a secret or an account id.
 
-The demo is deliberately transparent: every `curl` command is visible, but no
-credential value is ever shown. Credentials are minted **off camera** and referenced
-on camera only by their shell **variable names**.
+Flow:
+1. **Off camera** — export region + temporary credentials + the endpoint URL.
+2. **On camera** — one signed `curl` template, repeated for each demo question.
+3. **On camera** — one unsigned `curl` that proves IAM is enforced (HTTP 403).
+
+The demo questions live in [`scripts/demo-questions/`](../scripts/demo-questions)
+— one `ReviewRequest` JSON per file, each exercising a different review dimension.
 
 ## Prerequisites
 
-- The `question-doctor` stack is already deployed (default region `eu-west-1`).
-- `curl` with SigV4 support (`--aws-sigv4`), `asciinema`, and `agg` installed.
-- Permission to call the API: `execute-api:Invoke` on the review endpoint.
+- The `question-doctor` stack is deployed (default region `eu-west-1`).
+- `curl` with SigV4 support (`--aws-sigv4`), the AWS CLI, and `python3`
+  (for pretty-printing; `jq` works too).
+- You can call the API: `execute-api:Invoke` on the review endpoint.
 
-## (a) OFF-CAMERA — provide credentials
+## (a) OFF CAMERA — set up variables
 
-Do this **before** you start recording. It is the only step that touches
-credentials, and it stays off camera. You have two options — the **profile**
-option is recommended because no raw access keys ever enter your shell.
-
-### Option 1 (recommended) — use a named AWS profile
-
-If your credentials are already in `~/.aws/credentials` (e.g. a `default`
-profile), just point the scripts at the profile. `scripts/post-deploy-test.sh`
-resolves it with the sanctioned `aws configure export-credentials` API and feeds
-the result only into `curl`'s SigV4 signing options — nothing is exported into
-your environment and no value is printed:
+Run this block **before** you start recording. It is the only step that touches
+credentials or the raw endpoint, and it stays off camera. Nothing here prints a
+secret value.
 
 ```bash
-export AWS_PROFILE=default
-export AWS_REGION=eu-west-1 STACK_NAME=question-doctor
+export AWS_REGION=eu-west-1
+
+# Temporary creds from your default profile into the standard AWS env vars.
+# (You logged in to AWS yourself; this just exports the session into the shell.)
+eval "$(aws configure export-credentials --profile default --format env)"
+
+# Discover the endpoint into a variable, so the raw URL / account id is never
+# typed on camera.
+export REVIEW_URL="$(aws cloudformation describe-stacks \
+  --stack-name question-doctor \
+  --region "$AWS_REGION" \
+  --query "Stacks[0].Outputs[?OutputKey=='ReviewEndpoint'].OutputValue" \
+  --output text)"
 ```
 
-You can also pass the profile as a flag instead of the env var:
+After this, `$AWS_ACCESS_KEY_ID`, `$AWS_SECRET_ACCESS_KEY`,
+`$AWS_SESSION_TOKEN`, `$AWS_REGION`, and `$REVIEW_URL` are all set. You will only
+ever reference them **by name** on camera — the shell expands them into `curl`
+without echoing their values.
+
+### Optional — cold-start warmup
+
+SnapStart still has a first-call cost. Fire one signed request off camera so the
+on-camera latencies are warm. This is the same signed command used below, just
+discarding the body:
 
 ```bash
-AWS_PROFILE=default STACK_NAME=question-doctor ./scripts/post-deploy-test.sh
-# or:  ./scripts/post-deploy-test.sh --profile default
+curl -s -o /dev/null --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
+     --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+     -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d @scripts/demo-questions/01-clean-single.json \
+     "$REVIEW_URL"
 ```
 
-### Option 2 — mint short-lived credentials into the environment
+## (b) ON CAMERA — the signed review command
 
-Alternatively, mint a temporary STS session (1 hour) and export the three
-standard AWS environment variables. The script uses these as-is when they are
-present (they take precedence over `AWS_PROFILE`):
+This is the exact command. Only variable names appear, so it is safe to show
+expanded. The **only** thing that changes between questions is the `-d @...`
+file path.
 
 ```bash
-eval "$(aws sts get-session-token --duration-seconds 3600 --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text | awk '{print "export AWS_ACCESS_KEY_ID="$1"\nexport AWS_SECRET_ACCESS_KEY="$2"\nexport AWS_SESSION_TOKEN="$3}')"
-export AWS_REGION=eu-west-1 STACK_NAME=question-doctor
+curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
+     --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+     -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d @scripts/demo-questions/01-clean-single.json \
+     "$REVIEW_URL" | python3 -m json.tool
 ```
 
-Notes:
-- With Option 1 the profile credentials are resolved on the fly and never
-  exported; with Option 2 the **temporary** session credentials (not long-lived
-  keys) live in the environment until they expire.
-- Neither `scripts/demo.sh` nor `scripts/post-deploy-test.sh` prints credential
-  values. With a profile, the script calls `aws configure export-credentials`
-  and keeps the result in its own shell variables; with env keys, it reads them
-  from the environment.
-- The demo script references env keys by variable name (`$AWS_ACCESS_KEY_ID`,
-  etc.); the shell expands them into `curl` without echoing them to the terminal.
+> If you are using long-lived keys (no session token), omit the
+> `-H "x-amz-security-token: $AWS_SESSION_TOKEN"` line.
 
-## (b) ON-CAMERA — record the demo
-
-Start recording, run the demo wrapper, then exit the recording shell:
+Then run the same command for each remaining question — just change the file:
 
 ```bash
-asciinema rec question-doctor-demo.cast
-./scripts/demo.sh
-exit
+# 2) flawed distractor (MULTIPLE_ANSWER)
+curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
+     --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+     -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d @scripts/demo-questions/02-flawed-distractor-multi.json \
+     "$REVIEW_URL" | python3 -m json.tool
+
+# 3) solid question WITH exam context
+curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
+     --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+     -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d @scripts/demo-questions/03-with-exam-context.json \
+     "$REVIEW_URL" | python3 -m json.tool
+
+# 4) too-easy / obvious answer
+curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
+     --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+     -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d @scripts/demo-questions/04-too-easy-obvious.json \
+     "$REVIEW_URL" | python3 -m json.tool
+
+# 5) ambiguous stem
+curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
+     --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+     -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d @scripts/demo-questions/05-ambiguous-stem.json \
+     "$REVIEW_URL" | python3 -m json.tool
 ```
 
-`scripts/demo.sh` prints short narration lines and then runs
-`scripts/post-deploy-test.sh`, so the recording captures, in order:
+## (c) ON CAMERA — prove IAM is enforced (HTTP 403)
 
-1. the cold-start warmup (SnapStart priming, with the first warm call's latency),
-2. the unsigned request being rejected with HTTP 403 (IAM enforced), and
-3. the SigV4-signed request returning HTTP 200 with a `ReviewReport`.
-
-Render the recording to a GIF with `agg`:
+The same request with **no** credentials is rejected at the edge. This command
+carries no secret at all, so it is fully safe to show expanded:
 
 ```bash
-agg question-doctor-demo.cast question-doctor-demo.gif
+curl -s -o /dev/null -w '%{http_code}\n' \
+     -X POST \
+     -H 'Content-Type: application/json' \
+     -d @scripts/demo-questions/01-clean-single.json \
+     "$REVIEW_URL"
 ```
 
-### Tuning the warmup (optional)
+Expected output: `403` — the API requires SigV4-signed IAM requests, so an
+unsigned call never reaches the review logic.
 
-The warmup attempt count and delay are overridable via environment variables
-(defaults shown):
+## What to expect per question (presenter narration)
 
-```bash
-export WARMUP_ATTEMPTS=3   # number of signed warmup hits
-export WARMUP_DELAY_SECS=2 # seconds between warmup attempts
-```
+Verdicts are produced by the model, so exact wording varies, but each question
+is designed to light up a specific dimension:
 
-## (c) SECURITY
+| File | Format | What it demonstrates | Expected signal |
+|------|--------|----------------------|-----------------|
+| `01-clean-single.json` | SINGLE_ANSWER, no context | A clean, correct object-storage question | Mostly **PASS**; evidence basis `MODEL_KNOWLEDGE` (no context supplied) |
+| `02-flawed-distractor-multi.json` | MULTIPLE_ANSWER | A distractor ("AWS Lambda functions") that overlaps a correct option | **CONCERNS/FAIL** on answer-&-distractor-quality |
+| `03-with-exam-context.json` | SINGLE_ANSWER + full `examContext` | Solid question with exam name/code, objective, and reference material | Objective-alignment + reference-support dimensions appear; evidence basis `SUPPLIED_GUIDELINES` |
+| `04-too-easy-obvious.json` | SINGLE_ANSWER | Joke/implausible distractors make the answer obvious | Difficulty **TOO_EASY** + weak-distractor concerns |
+| `05-ambiguous-stem.json` | SINGLE_ANSWER | "What is the best AWS service?" — no single-answer criterion | Clarity/ambiguity **CONCERNS/FAIL** |
 
-- **Prefer a named profile, or temporary session credentials.** With
-  `AWS_PROFILE` the script resolves credentials via `aws configure
-  export-credentials` and keeps them in its own shell variables — no raw keys in
-  your environment. If you instead export env keys, use `aws sts
-  get-session-token` (or an assumed role) so they expire quickly. Do not export
-  long-lived IAM user access keys.
-- **Values are never shown.** The off-camera `eval` sets the variables silently;
-  on camera, `curl` receives `$AWS_ACCESS_KEY_ID`, `$AWS_SECRET_ACCESS_KEY`, and
-  `$AWS_SESSION_TOKEN` by variable expansion, which does not print their values.
-- **The `.cast` references variable names, not secrets.** Nothing in the recorded
-  script fetches, exports, or prints a credential value, so the recorded cast and
-  the rendered GIF contain only variable names and HTTP status codes — no secrets.
-- **Content-free output.** The scripts log only HTTP status codes and a warmup
-  timing number; they never print request payloads or response bodies.
-- **Account ID is not sensitive** but can appear in the API URL. If you prefer,
-  crop or trim it from the final GIF — it does not need to be hidden for safety.
-- After recording, you can let the temporary credentials expire or clear them with
+## (d) SECURITY
+
+- **Temporary credentials only.** `aws configure export-credentials` exports the
+  session from your signed-in profile; prefer a short-lived STS session over
+  long-lived IAM user keys.
+- **Values are never shown.** Credentials and the endpoint live in shell
+  variables set off camera. On camera they appear only as `$AWS_ACCESS_KEY_ID`,
+  `$AWS_SECRET_ACCESS_KEY`, `$AWS_SESSION_TOKEN`, `$AWS_REGION`, and
+  `$REVIEW_URL` — the shell expands them into `curl` without printing their
+  values.
+- **`x-amz-security-token`** carries a short-lived session token, not a permanent
+  secret. If you authenticate with long-lived keys (no session token), omit that
+  header line.
+- **Account id stays off camera.** Keeping the endpoint in `$REVIEW_URL` means
+  the raw URL (which contains the API id) is never typed on screen.
+- **Pretty-print** with `python3 -m json.tool` (or `jq` if you prefer) so the
+  `ReviewReport` is readable on camera.
+- **After recording**, let the temporary credentials expire or clear them with
   `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN`.
