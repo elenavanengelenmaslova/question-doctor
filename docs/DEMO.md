@@ -13,6 +13,11 @@ Flow:
 
 The demo questions live in [`scripts/demo-questions/`](../scripts/demo-questions)
 — one `ReviewRequest` JSON per file, each exercising a different review dimension.
+They are real **AWS Certified AI Practitioner (AIF-C01)** questions drawn from the
+Examspresso set. Questions **01–03 are faithful AIF-C01 questions** copied from
+that set unchanged. Questions **04 and 05 are intentionally degraded** copies of
+real AIF-C01 questions — the flaw is introduced on purpose so the reviewer has
+something to catch on camera (see the table below for exactly what each one is).
 
 ## Prerequisites
 
@@ -59,7 +64,7 @@ curl -s -o /dev/null --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
      --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
      -H "Content-Type: application/json" \
-     -d @scripts/demo-questions/01-clean-single.json \
+     -d @scripts/demo-questions/01-clean-single-aif.json \
      "$REVIEW_URL"
 ```
 
@@ -74,7 +79,7 @@ curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
      --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
      -H "Content-Type: application/json" \
-     -d @scripts/demo-questions/01-clean-single.json \
+     -d @scripts/demo-questions/01-clean-single-aif.json \
      "$REVIEW_URL" | python3 -m json.tool
 ```
 
@@ -84,12 +89,12 @@ curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
 Then run the same command for each remaining question — just change the file:
 
 ```bash
-# 2) flawed distractor (MULTIPLE_ANSWER)
+# 2) clean MULTIPLE_ANSWER (precision vs. recall, "Select TWO")
 curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
      --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
      -H "Content-Type: application/json" \
-     -d @scripts/demo-questions/02-flawed-distractor-multi.json \
+     -d @scripts/demo-questions/02-clean-multi-aif.json \
      "$REVIEW_URL" | python3 -m json.tool
 
 # 3) solid question WITH exam context
@@ -97,23 +102,23 @@ curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
      --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
      -H "Content-Type: application/json" \
-     -d @scripts/demo-questions/03-with-exam-context.json \
+     -d @scripts/demo-questions/03-with-exam-context-aif.json \
      "$REVIEW_URL" | python3 -m json.tool
 
-# 4) too-easy / obvious answer
+# 4) intentionally flawed distractor (overlaps the correct answer)
 curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
      --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
      -H "Content-Type: application/json" \
-     -d @scripts/demo-questions/04-too-easy-obvious.json \
+     -d @scripts/demo-questions/04-flawed-distractor-aif.json \
      "$REVIEW_URL" | python3 -m json.tool
 
-# 5) ambiguous stem
+# 5) intentionally too-easy (joke distractors)
 curl --aws-sigv4 "aws:amz:$AWS_REGION:execute-api" \
      --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
      -H "Content-Type: application/json" \
-     -d @scripts/demo-questions/05-ambiguous-stem.json \
+     -d @scripts/demo-questions/05-too-easy-aif.json \
      "$REVIEW_URL" | python3 -m json.tool
 ```
 
@@ -126,7 +131,7 @@ carries no secret at all, so it is fully safe to show expanded:
 curl -s -o /dev/null -w '%{http_code}\n' \
      -X POST \
      -H 'Content-Type: application/json' \
-     -d @scripts/demo-questions/01-clean-single.json \
+     -d @scripts/demo-questions/01-clean-single-aif.json \
      "$REVIEW_URL"
 ```
 
@@ -138,13 +143,18 @@ unsigned call never reaches the review logic.
 Verdicts are produced by the model, so exact wording varies, but each question
 is designed to light up a specific dimension:
 
-| File | Format | What it demonstrates | Expected signal |
-|------|--------|----------------------|-----------------|
-| `01-clean-single.json` | SINGLE_ANSWER, no context | A clean, correct object-storage question | Mostly **PASS**; evidence basis `MODEL_KNOWLEDGE` (no context supplied) |
-| `02-flawed-distractor-multi.json` | MULTIPLE_ANSWER | A distractor ("AWS Lambda functions") that overlaps a correct option | **CONCERNS/FAIL** on answer-&-distractor-quality |
-| `03-with-exam-context.json` | SINGLE_ANSWER + full `examContext` | Solid question with exam name/code, objective, and reference material | Objective-alignment + reference-support dimensions appear; evidence basis `SUPPLIED_GUIDELINES` |
-| `04-too-easy-obvious.json` | SINGLE_ANSWER | Joke/implausible distractors make the answer obvious | Difficulty **TOO_EASY** + weak-distractor concerns |
-| `05-ambiguous-stem.json` | SINGLE_ANSWER | "What is the best AWS service?" — no single-answer criterion | Clarity/ambiguity **CONCERNS/FAIL** |
+All five are real **AIF-C01** questions. **01–03 are faithful** (copied from the
+Examspresso set unchanged). **04 and 05 are intentionally degraded** copies of real
+AIF-C01 questions — the flaw in each is deliberate, so you can watch the reviewer
+catch it.
+
+| File | Format | AIF-C01 topic | Faithful or degraded | What it demonstrates | Expected signal |
+|------|--------|---------------|----------------------|----------------------|-----------------|
+| `01-clean-single-aif.json` | SINGLE_ANSWER, no context | FM fairness evaluation datasets (BOLD vs. RealToxicityPrompts/TREX/Gigaword) | Faithful | A clean, correct single-answer question | Mostly **PASS**; evidence basis `MODEL_KNOWLEDGE` (no context supplied) |
+| `02-clean-multi-aif.json` | MULTIPLE_ANSWER (Select TWO) | Word-level precision vs. recall in QA evaluation | Faithful | A good multi-answer question with two correct statements | **PASS** / minor notes |
+| `03-with-exam-context-aif.json` | SINGLE_ANSWER + full `examContext` | ML workflow components (which artifact holds the learned relationships — the trained model) | Faithful | Solid question with exam name/code, objective, and reference material | Objective-alignment + reference-support dimensions appear; evidence basis `SUPPLIED_GUIDELINES` |
+| `04-flawed-distractor-aif.json` | SINGLE_ANSWER | Language-processing task selection (topic identification) | **Degraded** — one distractor ("Grouping the comments to surface the recurring themes they contain") deliberately restates the correct answer in different words, so it overlaps it | A weak/overlapping distractor undermining a single clear answer | **CONCERNS/FAIL** on answer-&-distractor-quality and clarity |
+| `05-too-easy-aif.json` | SINGLE_ANSWER | ML workflow components (the trained model) | **Degraded** — real stem and correct answer, but the three distractors are replaced with obvious joke options (coffee machine, paper notebook, parking lot) | Implausible distractors make the answer obvious | Difficulty **TOO_EASY** + weak-distractor concerns |
 
 ## (d) SECURITY
 
