@@ -55,13 +55,9 @@ later.)
 
 ### Solution-design diagram
 
-{{ SOLUTION_DESIGN_DIAGRAM — paste your drawing here (API Gateway → Lambda → Bedrock, with CloudWatch).
-Save the image to docs/architecture/solution-design.png and embed it:
-![QuestionDoctor solution design](../architecture/solution-design.png) }}
+![QuestionDoctor solution design](../architecture/SolutionDesign.png) }}
 
-> Minimum the diagram should show: Caller → API Gateway (IAM auth) → Lambda (Kotlin, ARM64, SnapStart)
-> → Amazon Bedrock (Converse / Nova Pro), with Lambda → CloudWatch Logs, all in eu-west-1. Stateless:
-> no database.
+Deployment: AWS SAM. Manual sam deploy. No CI/CD pipelines
 
 ## 3. At least one serverless service, no servers / no pipeline to manage
 
