@@ -124,6 +124,28 @@ Infrastructure depends on application, application depends on domain, never the 
 - `resolutionStrategy.eachDependency` for security overrides of vulnerable transitives
 - Exclude unnecessary transitive deps in Lambda modules to keep package size down
 
+## Deployment (Stage 1, manual — no pipeline)
+
+Deploy from a developer machine with the root `deploy.sh` wrapper (mirrors the Examspresso script,
+adapted to QuestionDoctor's single review Lambda):
+
+```bash
+./deploy.sh              # clean build -> shadowJar -> sam build -> sam deploy (confirms changeset)
+./deploy.sh --skip-build # reuse the existing fat JAR
+./deploy.sh --yes        # deploy without the interactive changeset confirmation
+./deploy.sh --guided     # sam deploy --guided (first-time setup / reconfigure)
+```
+
+- The script builds `:software:infra:aws:api:shadowJar` (produces `questiondoctor-api.jar`, the
+  `CodeUri` in `template.yaml`), runs `sam build` + `sam deploy` from `deployment/aws/sam/`, then
+  prints the stack outputs (API base URL + review endpoint).
+- `samconfig.toml` uses the `default` config-env with `confirm_changeset = true`, so a plain
+  `./deploy.sh` shows the changeset and waits; `--yes` opts out.
+- Credentials/region come from the developer's shell (default region `eu-west-1`); the script does
+  not modify AWS config. Run `./deploy.sh --guided` for the first-ever deploy.
+- The review endpoint is `ApiKeyRequired: true`; fetch the key with
+  `aws apigateway get-api-keys --include-values`.
+
 ## SAM Validation (mandatory)
 
 After any change to `deployment/aws/sam/template.yaml`, run `sam validate --lint` from

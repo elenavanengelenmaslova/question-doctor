@@ -17,5 +17,12 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core")
 
     // AWS SDK for Kotlin — Bedrock Runtime (the only cloud dependency in Stage 1).
+    // Version pinned in the root `constraints {}` block (aws.sdk.kotlin:bedrockruntime).
     implementation("aws.sdk.kotlin:bedrockruntime")
+
+    // Property-based testing (jqwik) and mocking (MockK); versions from root constraints.
+    // The Bedrock client is faked and MockK stands in for the AiReviewPort — Bedrock is
+    // never called from unit/property tests (Req 9.6).
+    testImplementation("net.jqwik:jqwik")
+    testImplementation("io.mockk:mockk")
 }

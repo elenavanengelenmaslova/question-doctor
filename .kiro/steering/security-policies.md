@@ -9,8 +9,10 @@ MockNest security conventions, adapted for a stateless review service.
 
 ## API Security & Access Control
 
-- Protect the API at the edge (API Gateway). Default access mode: **API key**; IAM SigV4 as a
-  configurable alternative (same configurable `AuthMode` approach as MockNest)
+- Protect the API at the edge (API Gateway) with **IAM authentication (SigV4) only** — the `AWS_IAM`
+  authorizer on the review method. No API keys, no usage plan, no per-key quota; callers sign requests
+  with their AWS credentials and need `execute-api:Invoke` on the API. (This supersedes the earlier
+  "API key default + IAM alternative" approach; QuestionDoctor is IAM-only.)
 - Enforce API Gateway throttling / rate limits on the review endpoint
 - Enforce request size limits (questions and supplied reference material are bounded)
 - Validate all input server-side; return a consistent error shape `{"error": "..."}`
