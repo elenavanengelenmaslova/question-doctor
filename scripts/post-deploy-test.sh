@@ -12,14 +12,22 @@ set -euo pipefail
 # Usage:
 #   scripts/post-deploy-test.sh [API_BASE_URL]
 #   API_URL=https://... scripts/post-deploy-test.sh
+#   AWS_PROFILE=default STACK_NAME=question-doctor ./scripts/post-deploy-test.sh
+#   scripts/post-deploy-test.sh --profile <name> [API_BASE_URL]
 #
 # API base URL resolution (first match wins):
 #   1. first positional argument
 #   2. $API_URL or $API_BASE_URL
 #   3. auto-discovery from the CloudFormation stack's ApiBaseUrl output
 #
-# Credentials come only from the standard AWS environment variables:
-#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and optional AWS_SESSION_TOKEN.
+# Credential resolution (first match wins):
+#   1. AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY (+ optional AWS_SESSION_TOKEN) in the environment.
+#   2. A named AWS profile — set AWS_PROFILE, or pass --profile <name>. The script resolves the
+#      profile's credentials with `aws configure export-credentials` (the sanctioned AWS CLI API,
+#      v2.x), so you never export raw access keys into your shell. This is the recommended way to
+#      run the test without placing long-lived keys in the environment.
+#   The resolved values flow only into curl's --user / x-amz-security-token signing options; they
+#   are never echoed, logged, or written to a file.
 #
 # Before the assertions, a best-effort cold-start warmup primes the SnapStart-restored
 # environment with up to WARMUP_ATTEMPTS signed hits (default 3, WARMUP_DELAY_SECS apart,
@@ -40,9 +48,45 @@ EXCERPT_MAX=300
 WARMUP_ATTEMPTS="${WARMUP_ATTEMPTS:-3}"
 WARMUP_DELAY_SECS="${WARMUP_DELAY_SECS:-2}"
 
+# --- Parse arguments (optional --profile <name>, then a positional API base URL) ---
+
+CLI_PROFILE=""
+POSITIONAL_URL=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --profile)
+      if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
+        echo "ERROR: --profile requires a profile name." >&2
+        exit 2
+      fi
+      CLI_PROFILE="$2"
+      shift 2
+      ;;
+    --profile=*)
+      CLI_PROFILE="${1#--profile=}"
+      if [ -z "$CLI_PROFILE" ]; then
+        echo "ERROR: --profile requires a profile name." >&2
+        exit 2
+      fi
+      shift
+      ;;
+    *)
+      if [ -z "$POSITIONAL_URL" ]; then
+        POSITIONAL_URL="$1"
+      fi
+      shift
+      ;;
+  esac
+done
+
+# A --profile flag sets AWS_PROFILE for the credential resolution below.
+if [ -n "$CLI_PROFILE" ]; then
+  AWS_PROFILE="$CLI_PROFILE"
+fi
+
 # --- Resolve the API base URL -------------------------------------------------
 
-API_URL="${1:-${API_URL:-${API_BASE_URL:-}}}"
+API_URL="${POSITIONAL_URL:-${API_URL:-${API_BASE_URL:-}}}"
 
 if [ -z "$API_URL" ]; then
   echo "No URL supplied; discovering ApiBaseUrl from CloudFormation stack '$STACK_NAME' in $AWS_REGION..."
@@ -63,10 +107,48 @@ fi
 API_URL="${API_URL%/}"
 REVIEW_URL="${API_URL}${REVIEW_PATH}"
 
-# --- Require AWS credentials for the signed request ---------------------------
+# --- Resolve AWS credentials for the signed request (precedence, resolved once) ---
+#
+# The resolved values live only in this script's own variables (SIG_ACCESS_KEY_ID,
+# SIG_SECRET_ACCESS_KEY, SIG_SESSION_TOKEN) and flow only into the curl signing options.
+# They are never echoed, logged, or written to a file.
+#   1. AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY already in the env -> use as-is.
+#   2. else AWS_PROFILE set -> resolve via `aws configure export-credentials` (sanctioned API).
+#   3. else -> configuration error (exit 2).
 
-if [ -z "${AWS_ACCESS_KEY_ID:-}" ] || [ -z "${AWS_SECRET_ACCESS_KEY:-}" ]; then
-  echo "ERROR: set AWS credentials (AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY) for the signed test." >&2
+SIG_ACCESS_KEY_ID=""
+SIG_SECRET_ACCESS_KEY=""
+SIG_SESSION_TOKEN=""
+
+if [ -n "${AWS_ACCESS_KEY_ID:-}" ] && [ -n "${AWS_SECRET_ACCESS_KEY:-}" ]; then
+  # Path 1: explicit env credentials (unchanged behavior). No profile lookup.
+  SIG_ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID"
+  SIG_SECRET_ACCESS_KEY="$AWS_SECRET_ACCESS_KEY"
+  SIG_SESSION_TOKEN="${AWS_SESSION_TOKEN:-}"
+elif [ -n "${AWS_PROFILE:-}" ]; then
+  # Path 2: resolve the named profile via the sanctioned AWS CLI export-credentials API.
+  # Capture only stdout; discard diagnostics. Never print the captured values.
+  if ! CRED_ENV="$(aws configure export-credentials --profile "$AWS_PROFILE" --format env-no-export 2>/dev/null)"; then
+    echo "ERROR: could not resolve credentials for AWS profile '${AWS_PROFILE}'." >&2
+    echo "       Check the profile exists and your AWS CLI is v2 (supports 'configure export-credentials')." >&2
+    exit 2
+  fi
+  # Parse KEY=VALUE lines into this script's own variables (set -u safe; no eval of untrusted shell).
+  while IFS='=' read -r cred_key cred_val; do
+    case "$cred_key" in
+      AWS_ACCESS_KEY_ID)     SIG_ACCESS_KEY_ID="$cred_val" ;;
+      AWS_SECRET_ACCESS_KEY) SIG_SECRET_ACCESS_KEY="$cred_val" ;;
+      AWS_SESSION_TOKEN)     SIG_SESSION_TOKEN="$cred_val" ;;
+    esac
+  done <<< "$CRED_ENV"
+  unset CRED_ENV
+  if [ -z "$SIG_ACCESS_KEY_ID" ] || [ -z "$SIG_SECRET_ACCESS_KEY" ]; then
+    echo "ERROR: AWS profile '${AWS_PROFILE}' did not yield usable credentials." >&2
+    exit 2
+  fi
+else
+  echo "ERROR: no AWS credentials for the signed test." >&2
+  echo "       Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or set AWS_PROFILE (e.g. AWS_PROFILE=default)." >&2
   exit 2
 fi
 
@@ -74,11 +156,11 @@ fi
 
 SIGV4_OPTS=(
   --aws-sigv4 "aws:amz:${AWS_REGION}:execute-api"
-  --user "${AWS_ACCESS_KEY_ID}:${AWS_SECRET_ACCESS_KEY}"
+  --user "${SIG_ACCESS_KEY_ID}:${SIG_SECRET_ACCESS_KEY}"
   --header "Content-Type: application/json"
 )
-if [ -n "${AWS_SESSION_TOKEN:-}" ]; then
-  SIGV4_OPTS+=(--header "x-amz-security-token: ${AWS_SESSION_TOKEN}")
+if [ -n "$SIG_SESSION_TOKEN" ]; then
+  SIGV4_OPTS+=(--header "x-amz-security-token: ${SIG_SESSION_TOKEN}")
 fi
 
 # --- Synthetic, non-sensitive sample question (valid SINGLE_ANSWER) -----------

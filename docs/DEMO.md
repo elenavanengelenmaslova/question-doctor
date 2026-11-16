@@ -14,11 +14,37 @@ on camera only by their shell **variable names**.
 - `curl` with SigV4 support (`--aws-sigv4`), `asciinema`, and `agg` installed.
 - Permission to call the API: `execute-api:Invoke` on the review endpoint.
 
-## (a) OFF-CAMERA — mint short-lived credentials into the environment
+## (a) OFF-CAMERA — provide credentials
 
 Do this **before** you start recording. It is the only step that touches
-credentials, and it stays off camera. It mints a temporary STS session (1 hour)
-and exports the three standard AWS environment variables:
+credentials, and it stays off camera. You have two options — the **profile**
+option is recommended because no raw access keys ever enter your shell.
+
+### Option 1 (recommended) — use a named AWS profile
+
+If your credentials are already in `~/.aws/credentials` (e.g. a `default`
+profile), just point the scripts at the profile. `scripts/post-deploy-test.sh`
+resolves it with the sanctioned `aws configure export-credentials` API and feeds
+the result only into `curl`'s SigV4 signing options — nothing is exported into
+your environment and no value is printed:
+
+```bash
+export AWS_PROFILE=default
+export AWS_REGION=eu-west-1 STACK_NAME=question-doctor
+```
+
+You can also pass the profile as a flag instead of the env var:
+
+```bash
+AWS_PROFILE=default STACK_NAME=question-doctor ./scripts/post-deploy-test.sh
+# or:  ./scripts/post-deploy-test.sh --profile default
+```
+
+### Option 2 — mint short-lived credentials into the environment
+
+Alternatively, mint a temporary STS session (1 hour) and export the three
+standard AWS environment variables. The script uses these as-is when they are
+present (they take precedence over `AWS_PROFILE`):
 
 ```bash
 eval "$(aws sts get-session-token --duration-seconds 3600 --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text | awk '{print "export AWS_ACCESS_KEY_ID="$1"\nexport AWS_SECRET_ACCESS_KEY="$2"\nexport AWS_SESSION_TOKEN="$3}')"
@@ -26,11 +52,15 @@ export AWS_REGION=eu-west-1 STACK_NAME=question-doctor
 ```
 
 Notes:
-- These are **temporary** session credentials, not long-lived access keys.
-- Neither `scripts/demo.sh` nor `scripts/post-deploy-test.sh` mints, reads
-  (`~/.aws`), or prints these values — they only read them from the environment.
-- The demo script references them by variable name (`$AWS_ACCESS_KEY_ID`, etc.);
-  the shell expands them into `curl` without echoing them to the terminal.
+- With Option 1 the profile credentials are resolved on the fly and never
+  exported; with Option 2 the **temporary** session credentials (not long-lived
+  keys) live in the environment until they expire.
+- Neither `scripts/demo.sh` nor `scripts/post-deploy-test.sh` prints credential
+  values. With a profile, the script calls `aws configure export-credentials`
+  and keeps the result in its own shell variables; with env keys, it reads them
+  from the environment.
+- The demo script references env keys by variable name (`$AWS_ACCESS_KEY_ID`,
+  etc.); the shell expands them into `curl` without echoing them to the terminal.
 
 ## (b) ON-CAMERA — record the demo
 
@@ -67,8 +97,11 @@ export WARMUP_DELAY_SECS=2 # seconds between warmup attempts
 
 ## (c) SECURITY
 
-- **Temporary session credentials only.** Use `aws sts get-session-token` (or an
-  assumed role) so the creds in the environment expire quickly. Do not use
+- **Prefer a named profile, or temporary session credentials.** With
+  `AWS_PROFILE` the script resolves credentials via `aws configure
+  export-credentials` and keeps them in its own shell variables — no raw keys in
+  your environment. If you instead export env keys, use `aws sts
+  get-session-token` (or an assumed role) so they expire quickly. Do not export
   long-lived IAM user access keys.
 - **Values are never shown.** The off-camera `eval` sets the variables silently;
   on camera, `curl` receives `$AWS_ACCESS_KEY_ID`, `$AWS_SECRET_ACCESS_KEY`, and
