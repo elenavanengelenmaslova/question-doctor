@@ -21,6 +21,16 @@ Parameters:
     Type: Number
     Default: 7
     Description: CloudWatch log retention for the review function.
+  ThrottleRateLimit:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Steady-state requests/sec for API Gateway throttling (was UsagePlan RateLimit).
+  ThrottleBurstLimit:
+    Type: Number
+    Default: 20
+    MinValue: 1
+    Description: Burst capacity for API Gateway token-bucket throttling (was UsagePlan BurstLimit).
 
 Globals:
   Function:
@@ -34,21 +44,68 @@ Globals:
         JAVA_TOOL_OPTIONS: "-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
 
 Resources:
-  # ─── Review API (REST, protected by API key) ─────────────────────────
+  # ─── Review API (REST, protected by IAM / SigV4) ─────────────────────
   QuestionDoctorApi:
     Type: AWS::Serverless::Api
     Properties:
       StageName: prod
+      EndpointConfiguration:
+        Type: REGIONAL
       Auth:
-        ApiKeyRequired: true
-        UsagePlan:
-          CreateUsagePlan: PER_API
-          Throttle:
-            BurstLimit: 20
-            RateLimit: 10
-          Quota:
-            Limit: 10000
-            Period: MONTH
+        DefaultAuthorizer: AWS_IAM
+      MethodSettings:
+        - HttpMethod: "*"
+          ResourcePath: "/*"
+          ThrottlingRateLimit: !Ref ThrottleRateLimit
+          ThrottlingBurstLimit: !Ref ThrottleBurstLimit
+
+  # ─── Uniform error shape for edge-enforced responses (403/413/429) ───
+  # API Gateway produces 403/413/429 before the Lambda runs. These Gateway
+  # Responses re-template the default bodies into the same {"error": "<message>"}
+  # JSON contract the Lambda uses, with Content-Type: application/json (R9.1, R1.6).
+  MissingAuthTokenGatewayResponse:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref QuestionDoctorApi
+      ResponseType: MISSING_AUTHENTICATION_TOKEN
+      StatusCode: "403"
+      ResponseParameters:
+        gatewayresponse.header.Content-Type: "'application/json'"
+      ResponseTemplates:
+        application/json: '{"error":"The request was not authorized."}'
+
+  UnauthorizedGatewayResponse:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref QuestionDoctorApi
+      ResponseType: UNAUTHORIZED
+      StatusCode: "403"
+      ResponseParameters:
+        gatewayresponse.header.Content-Type: "'application/json'"
+      ResponseTemplates:
+        application/json: '{"error":"The request was not authorized."}'
+
+  RequestTooLargeGatewayResponse:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref QuestionDoctorApi
+      ResponseType: REQUEST_TOO_LARGE
+      StatusCode: "413"
+      ResponseParameters:
+        gatewayresponse.header.Content-Type: "'application/json'"
+      ResponseTemplates:
+        application/json: '{"error":"The request body is too large."}'
+
+  ThrottledGatewayResponse:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref QuestionDoctorApi
+      ResponseType: THROTTLED
+      StatusCode: "429"
+      ResponseParameters:
+        gatewayresponse.header.Content-Type: "'application/json'"
+      ResponseTemplates:
+        application/json: '{"error":"The request rate limit was exceeded."}'
 
   # ─── Review Lambda (ARM64 Graviton + SnapStart L1) ───────────────────
   ReviewFunction:
@@ -80,7 +137,7 @@ Resources:
           Type: Api
           Properties:
             RestApiId: !Ref QuestionDoctorApi
-            Path: /review
+            Path: /v1/reviews
             Method: post
 
   ReviewFunctionLogGroup:
@@ -94,5 +151,7 @@ Outputs:
     Description: Base URL for the QuestionDoctor review API.
     Value: !Sub "https://${QuestionDoctorApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
   ReviewEndpoint:
-    Description: Full review endpoint (requires the x-api-key header).
-    Value: !Sub "https://${QuestionDoctorApi}.execute-api.${AWS::Region}.amazonaws.com/prod/review"
+    Description: >-
+      Full review endpoint. Authenticate with AWS IAM (SigV4): callers sign requests with their AWS
+      credentials and need execute-api:Invoke on this API's ARN.
+    Value: !Sub "https://${QuestionDoctorApi}.execute-api.${AWS::Region}.amazonaws.com/prod/v1/reviews"
