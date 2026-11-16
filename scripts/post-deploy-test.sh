@@ -250,6 +250,40 @@ if ! printf '%s' "$BODY" | grep -q '"assessments"'; then
   print_excerpt
   exit 1
 fi
+
+# A 200 whose every assessment is an INSUFFICIENT_BASIS fail-safe is exactly what a DENIED
+# Bedrock call produces (the engine fails safe per dimension). That is a green HTTP status
+# hiding a broken review — so parse the body and fail if the AI review did not actually run:
+# a healthy review has at least one dimension with a real, non-INSUFFICIENT_BASIS evidenceBasis.
+# Content-free: we print only counts and evidenceBasis labels, never question/answer text.
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "FAIL: python3 is required to verify the review actually ran (evidenceBasis check)." >&2
+  exit 2
+fi
+if ! printf '%s' "$BODY" | python3 -c '
+import sys, json
+try:
+    report = json.load(sys.stdin)
+except Exception as exc:
+    print("FAIL: 200 body was not valid JSON (%s)." % type(exc).__name__, file=sys.stderr)
+    sys.exit(1)
+assessments = report.get("assessments")
+if not isinstance(assessments, list) or not assessments:
+    print("FAIL: 200 body had no non-empty assessments array.", file=sys.stderr)
+    sys.exit(1)
+bases = [a.get("evidenceBasis") for a in assessments]
+total = len(bases)
+insufficient = sum(1 for b in bases if b == "INSUFFICIENT_BASIS")
+print("evidenceBasis: %d/%d assessments INSUFFICIENT_BASIS." % (insufficient, total))
+if insufficient == total:
+    print("FAIL: all dimensions returned INSUFFICIENT_BASIS — the Bedrock review did not run "
+          "(check Lambda bedrock:InvokeModel permissions / model id / region).", file=sys.stderr)
+    sys.exit(1)
+print("PASS: at least one dimension has a real (non-INSUFFICIENT_BASIS) evidenceBasis.")
+'; then
+  print_excerpt
+  exit 1
+fi
 echo "PASS: signed request returned HTTP 200 with a well-formed ReviewReport."
 
 # --- Assertion 2: unsigned request returns 403 (IAM enforced) -----------------

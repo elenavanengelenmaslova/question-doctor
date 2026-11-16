@@ -124,14 +124,22 @@ Resources:
           AI_REVIEW_ENABLED: !Ref AiReviewEnabled
           EXPENSIVE_MODEL_ENABLED: !Ref ExpensiveModelEnabled
       Policies:
-        # Least-privilege: Bedrock invoke scoped to the configured model in this region/account only.
+        # Least-privilege Bedrock invoke, scoped to the Nova Pro model family + this account's EU
+        # inference profiles. BedrockReviewModelId defaults to the cross-region inference profile
+        # "eu.amazon.nova-pro-v1:0": the "eu." prefix means Converse resolves the profile and routes
+        # the actual InvokeModel to a *member* region (eu-west-1 / eu-west-3 / eu-central-1), not just
+        # the stack region. So we grant invoke on BOTH the underlying foundation-model ARN AND the
+        # eu.* inference-profile ARN, with a region WILDCARD so every member region is covered. This
+        # is still scoped to the specific model family and this account's profiles — not bedrock:*,
+        # not Resource "*". (A foundation-model ARN must not carry the "eu." prefix; the profile ARN
+        # must — hence the model family is named explicitly rather than interpolating ${BedrockReviewModelId}.)
         - Statement:
             - Effect: Allow
               Action:
                 - bedrock:InvokeModel
               Resource:
-                - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/${BedrockReviewModelId}"
-                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${BedrockReviewModelId}"
+                - "arn:aws:bedrock:*::foundation-model/amazon.nova-pro-v1*"
+                - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/eu.amazon.nova-pro-v1*"
       Events:
         Review:
           Type: Api
