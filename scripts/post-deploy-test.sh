@@ -21,8 +21,12 @@ set -euo pipefail
 # Credentials come only from the standard AWS environment variables:
 #   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and optional AWS_SESSION_TOKEN.
 #
+# Before the assertions, a best-effort cold-start warmup primes the SnapStart-restored
+# environment with up to WARMUP_ATTEMPTS signed hits (default 3, WARMUP_DELAY_SECS apart,
+# default 2s). The warmup never fails the script: the assertions remain the source of truth.
+#
 # Overridable env vars: STACK_NAME (default question-doctor), AWS_REGION (default eu-west-1),
-# API_URL / API_BASE_URL.
+# API_URL / API_BASE_URL, WARMUP_ATTEMPTS (default 3), WARMUP_DELAY_SECS (default 2).
 #
 # Exit codes: 0 all assertions passed; 1 a failed assertion; 2 a configuration problem.
 #
@@ -33,6 +37,8 @@ AWS_REGION="${AWS_REGION:-eu-west-1}"
 STACK_NAME="${STACK_NAME:-question-doctor}"
 REVIEW_PATH="/v1/reviews"
 EXCERPT_MAX=300
+WARMUP_ATTEMPTS="${WARMUP_ATTEMPTS:-3}"
+WARMUP_DELAY_SECS="${WARMUP_DELAY_SECS:-2}"
 
 # --- Resolve the API base URL -------------------------------------------------
 
@@ -102,6 +108,44 @@ parse_response() {
 print_excerpt() {
   printf 'Response excerpt: %s\n' "$(printf '%s' "$BODY" | head -c "$EXCERPT_MAX")" >&2
 }
+
+# --- Cold-start warmup: prime the SnapStart-restored env (best-effort) ---------
+#
+# The first signed hit after a deploy can be slow or briefly 5xx while SnapStart
+# restores and primes the Lambda context. Issue up to WARMUP_ATTEMPTS signed POSTs,
+# WARMUP_DELAY_SECS apart, treating 200 as warm. A 403 means signing is broken
+# (the assertions below will diagnose it), so we stop retrying on 403. The warmup
+# never fails the script — if it never warms, we warn and proceed to the assertions.
+# Logging is content-free: status code and timing only, never body or payload.
+
+echo "Cold-start warmup -> up to ${WARMUP_ATTEMPTS} signed POST ${REVIEW_PATH} (SnapStart prime)..."
+warm=0
+for (( i = 1; i <= WARMUP_ATTEMPTS; i++ )); do
+  warmup_response="$(curl --silent --show-error --max-time 30 \
+    "${SIGV4_OPTS[@]}" \
+    --request POST \
+    --data "$SAMPLE_PAYLOAD" \
+    --write-out $'\n%{http_code}\n%{time_total}' \
+    "$REVIEW_URL" || true)"
+  warmup_time="$(printf '%s' "$warmup_response" | tail -n1)"
+  warmup_code="$(printf '%s' "$warmup_response" | tail -n2 | head -n1)"
+  echo "warmup attempt ${i}/${WARMUP_ATTEMPTS} -> HTTP ${warmup_code}"
+  if [ "$warmup_code" = "200" ]; then
+    echo "Warm: first successful warmup call took ${warmup_time}s."
+    warm=1
+    break
+  fi
+  if [ "$warmup_code" = "403" ]; then
+    echo "WARN: warmup got HTTP 403 (request not authorized); stopping warmup — the signed assertion below will diagnose." >&2
+    break
+  fi
+  if [ "$i" -lt "$WARMUP_ATTEMPTS" ]; then
+    sleep "$WARMUP_DELAY_SECS"
+  fi
+done
+if [ "$warm" -ne 1 ]; then
+  echo "WARN: warmup did not reach HTTP 200 in ${WARMUP_ATTEMPTS} attempts; proceeding to assertions (they are the source of truth)." >&2
+fi
 
 # --- Assertion 1: signed request returns 200 + a well-formed ReviewReport -----
 
