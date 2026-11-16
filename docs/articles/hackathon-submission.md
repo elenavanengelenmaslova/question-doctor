@@ -3,8 +3,8 @@
 **Hackathon submission write-up.** Built with Kotlin + Amazon Bedrock on fully serverless AWS, with
 **no servers and no deployment pipeline to manage** — deployed by hand with AWS SAM.
 
-> Fill-in markers: everything in **{{ }}** is for you to replace (the demo link and the solution-design
-> image). Everything else is drawn from the real, deployed build.
+> Fill-in marker: the one remaining **{{ }}** is the demo video link in §4. Everything else is drawn
+> from the real, deployed build.
 
 ---
 
@@ -31,6 +31,18 @@ guideline-grounded judgment from a model-knowledge one. Dimensions are independe
 silently drives another. The service is **stateless**: it reviews the submitted question and returns a
 report; it stores nothing.
 
+**Who it's for.** Exam authors and content teams validating drafts before publishing, platforms that
+generate questions with AI and need an independent reviewer (a second judge, not the generator marking
+its own homework), and instructional designers checking alignment to an objective. Because it's a single
+HTTP endpoint with a structured JSON contract, any of them can call it from existing tooling.
+
+**What's different.** Most "AI review" is a single prompt that returns a vague pass/fail. QuestionDoctor
+asks a harder question than "is the answer right": *is this the right question for this exam?* It does
+that by separating the review into independent dimensions, and by being honest about where each
+judgment comes from. Difficulty and style are model judgments and are labelled as such; when you supply
+guidelines or reference material, the assessment is made against them, cites them, and is labelled
+`SUPPLIED_GUIDELINES`. When the model can't judge, it says so (`INSUFFICIENT_BASIS`) instead of guessing.
+
 ## 2. Serverless AWS services and how they connect
 
 A single request path, nothing to babysit, scales to zero when idle:
@@ -55,7 +67,7 @@ later.)
 
 ### Solution-design diagram
 
-![QuestionDoctor solution design](../architecture/SolutionDesign.png) }}
+![QuestionDoctor solution design](../architecture/SolutionDesign.png)
 
 Deployment: AWS SAM. Manual sam deploy. No CI/CD pipelines
 
@@ -67,6 +79,29 @@ Deployment: AWS SAM. Manual sam deploy. No CI/CD pipelines
 - **No deployment pipeline:** infrastructure is **AWS SAM**, deployed manually from a laptop
   (`./deploy.sh` → `sam deploy`). There is no CI/CD to stand up or maintain — reproducible from one
   template and one command.
+
+**How the pieces connect.** API Gateway uses a **Lambda proxy integration**: it hands the full HTTP
+request to the function and returns exactly what the function responds with. The response is a single
+buffered JSON document (no streaming), because each dimension's output has to be validated against a
+schema before it can be accepted.
+
+**Built to run reliably, not just to demo.**
+
+- **Clean architecture.** Domain, application and infrastructure layers with dependencies pointing
+  inward only; the Bedrock adapter sits behind a port, so the review engine is independent of where it
+  runs.
+- **Deterministic checks first.** Structural problems (no correct answer, duplicate option ids, blank
+  stem) are caught in plain code *before* any model call, so a malformed question never costs a Bedrock
+  invocation.
+- **Fail-safe by design.** If a Bedrock call fails or returns invalid output, the dimension returns a
+  clearly-marked `INSUFFICIENT_BASIS` result after a bounded number of self-correction retries. A model
+  error never aborts the whole report and invalid content is never served.
+- **Least privilege and no payload logging.** The Lambda role may invoke only the Nova Pro model family;
+  logs never contain the submitted question text.
+- **Tested at every layer.** Property-based tests cover the review engine, and a post-deploy smoke test
+  asserts the review *actually ran*: it fails if every dimension comes back `INSUFFICIENT_BASIS`, because
+  an HTTP 200 alone isn't proof the AI review worked. (A first live deploy returned 200 with
+  all-fallback results because of a wrong Bedrock permission, which is why the test checks for this.)
 
 **Reusable pattern (AWS SAM):** the whole stack is one `deployment/aws/sam/template.yaml` — the REST API
 with `DefaultAuthorizer: AWS_IAM` + stage-level throttling, the ARM64/SnapStart Lambda, a least-privilege
@@ -94,19 +129,6 @@ It also shows the security posture live: an **unsigned** request to the same end
 
 > Narration cue: emphasise that each revision is driven by the service's *own* feedback, and that the
 > evidence basis is labelled honestly (model knowledge vs supplied guidelines).
-
-## 5. How it maps to the judging criteria
-
-- **Technical innovation & originality** — reviews not just "is the answer right" but "is this the right
-  question for this exam," across independent dimensions, with an honest evidence basis; serverless
-  Bedrock Converse with schema-validated output and bounded self-correction.
-- **Craft & execution** — clean architecture (domain / application / infra), least-privilege IAM,
-  SnapStart on ARM64, a fail-safe review path, and a post-deploy smoke test that asserts the review
-  actually ran (not just HTTP 200). Property-based tests across the engine.
-- **Usefulness & impact** — any team generating or authoring exam questions can drop this in as an
-  independent reviewer; the SAM template is a reusable one-command pattern.
-- **Creativity & storytelling** — the demo tells a review→revise→pass story on real exam content, and
-  this write-up + the diagram make the request/data flow easy to follow.
 
 ---
 
