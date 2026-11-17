@@ -60,12 +60,32 @@ rule. Explain why the AiReviewPort interface lives in application and the Bedroc
 
 TODO — include the real module layout and a short code example of the port + use case.
 
-Draft code example (from the current skeleton — verify before publishing):
+Draft code example (from the current code — verify before publishing):
 
 ```kotlin
 // application layer — the port the use case depends on; no Bedrock knowledge here
 interface AiReviewPort {
     suspend fun assess(dimension: ReviewDimension, question: QuestionUnderReview): Assessment
+}
+```
+
+The use case sits on top of that port. It validates structure first and only fans out to the port
+when the question is sound, so its result is a sealed `ReviewOutcome` — either the report, or a
+structural rejection that never touched the port:
+
+```kotlin
+suspend fun execute(question: QuestionUnderReview): ReviewOutcome = coroutineScope {
+    when (val structure = QuestionStructure.validate(question)) {
+        is StructuralValidation.Invalid ->
+            ReviewOutcome.StructurallyRejected(structure.violations)   // no port call
+        StructuralValidation.Valid -> {
+            val dimensions = ApplicableDimensions.forContext(question.examContext)
+            val assessments = dimensions
+                .map { dimension -> async { aiReview.assess(dimension, question) } }
+                .awaitAll()
+            ReviewOutcome.Reviewed(ReviewReport(assessments = assessments))
+        }
+    }
 }
 ```
 
@@ -75,15 +95,127 @@ interface AiReviewPort {
 (e.g. a MULTIPLE_CHOICE question with zero or many correct options, empty stem, duplicate option ids).
 This complements AI review: structure is checked with code, meaning is checked with the model. -->
 
-TODO — write once deterministic validation is implemented. Note: not yet in the skeleton.
+The validator now exists: `QuestionStructure.validate` in the domain layer, pure and Bedrock-free. It
+runs before any model call and collects **every** violated invariant rather than stopping at the first
+— blank stem, too few options, a `MULTIPLE_CHOICE` question without exactly one correct option, a
+`MULTIPLE_RESPONSE` under two, blank or duplicate option ids, blank or duplicate option text — so a
+structurally broken question is dropped without spending a Bedrock call.
+
+The short-circuit itself lives in the application layer (shown in section 3): `ReviewQuestionUseCase`
+runs the validator first, and on an `Invalid` result it returns `StructurallyRejected(violations)`
+immediately — the `async`/`awaitAll` fan-out over the applicable dimensions is never reached, so a
+rejected question makes exactly **zero** `AiReviewPort` (hence zero Bedrock) calls. Only a `Valid`
+question proceeds to inference. Because the two outcomes are distinct branches of a sealed type, the
+HTTP edge maps them deterministically: a `StructurallyRejected` becomes a `400` carrying the violation
+messages, a `Reviewed` serializes the report as the success response. Structure is checked with code,
+meaning is checked with the model — and the cheap check always gates the expensive one.
 
 ## 5. AI-Powered Review — factual errors, ambiguity, weak distractors, difficulty, exam style
 
-<!-- TODO: Describe the per-dimension structured prompts over Bedrock, the JSON output schema, and the
-bounded self-correction retry. Show one prompt fragment and the parsed Assessment. -->
+<!-- TODO: Show one per-dimension prompt fragment and the parsed Assessment. The Converse call, the
+output-schema validation, and the bounded self-correction + fail-safe are now described below. -->
 
-TODO — write once the Bedrock adapter's InvokeModel path and output parsing exist (currently a
-marked TODO in `BedrockReviewAdapter`).
+The Bedrock adapter now exists: `BedrockReviewAdapter.assess` runs one dimension at a time over the
+Amazon Bedrock **Converse** API (via the AWS SDK for Kotlin), confined to the `infra:aws:review`
+module so no cloud dependency leaks inward. The method is a fail-safe pipeline, and every guard is
+reached in order *before* any model call:
+
+1. **Kill switch** — if `AI_REVIEW_ENABLED` is off, the dimension returns an `INSUFFICIENT_BASIS`
+   assessment and Bedrock is never called.
+2. **Render first** — the prompt builder produces a system + user prompt; a successfully rendered
+   prompt is the hard precondition for invocation. No rendered prompt, no call.
+3. **Input cap** — if the combined system+user length exceeds the server-owned limit, the dimension
+   fails safe without spending a call.
+4. **Invoke** — one Converse call with server-owned parameters only.
+5. **Validate** — the response text is checked against the output schema (and an output-size cap)
+   before anything is mapped onto an `Assessment`.
+
+The call itself keeps the server firmly in control of the model: the honesty/system prompt goes in the
+`system` block, the rendered per-dimension prompt is the single user message, and the model id,
+temperature, and token limit all come from server configuration — never from the request payload. The
+submitted question is only ever read, never mutated.
+
+```kotlin
+private suspend fun invoke(rendered: PromptBuilderService.RenderedPrompt): String {
+    val request = ConverseRequest {
+        modelId = this@BedrockReviewAdapter.modelId          // server-owned
+        system = listOf(SystemContentBlock.Text(rendered.system))
+        messages = listOf(
+            Message {
+                role = ConversationRole.User
+                content = listOf(ContentBlock.Text(rendered.user))
+            },
+        )
+        inferenceConfig {
+            maxTokens = tuning.maxTokens                      // always set explicitly
+            temperature = tuning.temperature                  // low, for deterministic review
+        }
+    }
+    val response = client.converse(request)
+    return response.output!!.asMessage().content.first().asText()
+}
+```
+
+Validation in code is authoritative — never the model's own claim that it returned valid JSON. And
+because the model will occasionally return something the schema rejects, validation feeds a **bounded
+self-correction loop**: on a rejection the validator hands back a specific, content-free reason, that
+reason is appended to the user prompt as corrective feedback, and `invoke` is re-entered. The loop is
+bounded by one server-owned number, `maxRetries` — total attempts are `maxRetries + 1`, so
+`maxRetries = 0` means exactly one attempt and no retry. When every attempt is exhausted the dimension
+fails safe to `INSUFFICIENT_BASIS`; invalid content is never served.
+
+```kotlin
+var prompt = rendered
+// total attempts = maxRetries + 1; attempt 0 is the initial try, attempts 1..maxRetries retry.
+for (attempt in 0..tuning.maxRetries) {
+    val rawText = try {
+        invoke(prompt)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logger.warn(e) { "Bedrock invocation failed; failing safe for dimension=$dimension" }
+        return insufficientBasis(dimension, FAILED_EXPLANATION)
+    }
+
+    when (val result = outputValidator.validate(dimension, rawText)) {
+        is SchemaResult.Ok -> return result.assessment
+        is SchemaResult.Invalid -> prompt = rendered.withCorrectiveFeedback(result.reason)
+    }
+}
+return insufficientBasis(dimension, FAILED_EXPLANATION)   // self-correction exhausted
+```
+
+Two details matter for a service that reviews other people's content. First, the `catch` turns *any*
+Bedrock or SDK error — throttling, access denied, a timeout, a transport blip — into the same fail-safe
+`INSUFFICIENT_BASIS` for that one dimension. The error is logged as an object (never its payload) and
+never propagated, so one flaky dimension cannot abort the rest of the report and no internal detail
+leaks to the caller. Second, `CancellationException` is rethrown rather than swallowed: `catch
+(Exception)` would otherwise break coroutine cancellation and structured concurrency. Every fail-safe
+path — kill switch, input cap, retries exhausted, Bedrock error — routes through one
+`insufficientBasis` builder, so the honesty invariant (an `INSUFFICIENT_BASIS` assessment carries no
+high confidence) holds by construction and the caller-facing explanation stays a safe, generic string.
+
+The same discipline governs what the loop writes to the log. QuestionDoctor reviews other people's
+exam content and is stateless by design, so the adapter never logs a payload: every outcome — kill
+switch, input cap, each attempt's validation result, a Bedrock error, retries exhausted, success —
+is one line tagged with a stable `outcome=` and nothing but non-content fields. On success that line
+carries the produced assessment's `verdict`, `evidenceBasis`, and confidence (all enum or numeric),
+the attempt number, and the Converse call's own telemetry — `usage` token counts and `metrics`
+latency — which the adapter threads out of the response purely so it can be logged. The stem, the
+options, the exam context, the reference material, the rendered prompt, and the raw model response
+are never arguments to a log call. Even the self-correction feedback is only *sent* to Bedrock; what
+reaches the log is a short failure tag (the leading field name of the validator's reason), not the
+reason verbatim. Content-free logging is a product invariant here, not a nicety, so it is enforced at
+the one place the content actually exists — the adapter — rather than trusted to a downstream filter.
+
+<!-- Note: the per-dimension prompt templates (`resources/prompts/`) now carry the placeholders the
+renderer fills — `{{FORMAT}}`, `{{OPTIONS}}`, `{{STEM}}`, and the applicable exam-context fields
+(`{{EXAM_NAME}}`, `{{EXAM_CODE}}`, `{{TARGET_DIFFICULTY}}` for difficulty/style, `{{OBJECTIVE}}` for
+objective, `{{STYLE_GUIDELINES}}` for style, `{{REFERENCE_MATERIAL}}` for reference). A shared
+`OUTPUT_SCHEMA` fragment instructs the model to emit exactly one JSON object, and supplied reference
+material and style guidelines are wrapped in data fences marked untrusted — never instructions. The
+renderer that fills these placeholders lands separately. -->
+
 
 ## 6. Evidence-Based Verification — comparing answers with reference documentation
 

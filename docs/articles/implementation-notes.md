@@ -22,6 +22,35 @@ Never invent performance or cost numbers — record only measured values. Never 
   `INSUFFICIENT_BASIS`, with an invariant that an `INSUFFICIENT_BASIS` assessment cannot be
   high-confidence. This is the honesty story the article should foreground.
 - **2026-11-13 — No CI/CD in Stage 1.** Manual `sam build && sam deploy`. Pipelines are Stage 2.
+- **Structural validation lives in the domain as a pure `object`.** `QuestionStructure.validate`
+  encodes the review-engine invariants over the domain model with no AWS/Bedrock dependency, returning
+  a sealed `StructuralValidation` (`Valid` / `Invalid`). It collects **all** violations via `buildList`
+  rather than failing on the first, and every comparison is on trimmed values. This is the
+  "structure checked with code, meaning checked with the model" split made concrete, and it keeps the
+  cheap check ahead of any paid model call.
+- **AWS SDK for Kotlin `bedrockruntime` pinned at `1.6.92`.** Pinned in the root `build.gradle.kts`
+  `constraints {}` (with a `because()` note); the review module declares the dependency without a
+  version. Version resolved from the official Maven Central coordinates (current stable release at
+  pin time), never from the Gradle cache per the steering discovery rule. The review test source set
+  now declares `net.jqwik:jqwik` and `io.mockk:mockk` (versions from root constraints) so the Stage-1
+  review property/unit tests resolve; `testRuntimeClasspath` confirmed `bedrockruntime -> 1.6.92`,
+  `jqwik -> 1.9.2`, `mockk -> 1.14.9`.
+
+- **Koin wiring finalized — `reviewModule` constructs the real `BedrockReviewAdapter` (section 3
+  wiring / section 8 Lambda composition).** The module now binds `AiReviewPort → BedrockReviewAdapter`
+  from its already-tested collaborators: `ReviewTuning.fromEnvironment()` (the single source of the
+  inference settings and size caps), `PromptBuilderService(maxReferenceEntries)`,
+  `OutputSchemaValidator(maxOutputChars)`, and the server-owned `modelId` + `AI_REVIEW_ENABLED` kill
+  switch from `Environment`. Every AI parameter is server-owned and read from config, never from the
+  request payload — the composition root is where that guarantee becomes visible in one place.
+  The `BedrockRuntimeClient` is a single, lifecycle-managed definition: built eagerly
+  (`createdAtStart = true`) so the SnapStart snapshot captures a fully-initialised client instead of
+  paying construction on the first request, and closed on context stop so its connection pool is
+  released. One wiring snag worth noting for the article: the Koin `onClose` release callback would
+  not resolve as a bare infix on the classic-DSL `single { }` (type inference picked the wrong
+  `onClose` overload); moving it inside `withOptions { onClose { it?.close() } }` with an explicit
+  `single<BedrockRuntimeClient>(...)` type resolved it cleanly. Finalizing this binding also compiled
+  the `api` module fresh, confirming the composition root ties the handler to the real engine.
 
 ## Potential article examples (verify before publishing)
 
@@ -207,6 +236,26 @@ steering (keep steering lean).
 
 ## Known gaps / TODO in the implementation
 
-- `BedrockReviewAdapter.assess` — Bedrock invocation + JSON-schema parse is a marked TODO.
-- Deterministic structural validation — not implemented yet.
-- Tests — test source roots scaffolded but empty.
+- `BedrockReviewAdapter.assess` — implemented (Converse invocation, output-schema validation, bounded
+  self-correction, size caps, kill switch, fail-safe) and now wired into `reviewModule` as the real
+  `AiReviewPort` binding.
+- Deterministic structural validation — implemented: `QuestionStructure.validate` (domain,
+  Bedrock-free) collecting all violations, with the use-case short-circuit in place.
+- Tests — the `reviewModule` wiring example test (task 10.2) is still pending; several adapter
+  property tests (tasks 9.5–9.11) remain to be written.
+
+## Prompt rendering — omit-don't-default, fencing, positional reference ids (section 5/6)
+- `PromptBuilderService.render(dimension, question)` returns a `RenderedPrompt(system, user)`. A
+  successfully returned prompt is the hard precondition the adapter relies on before any Bedrock call —
+  rendering performs no interpretation of supplied content.
+- **Omit, don't default (Req 3.1):** every exam-context placeholder sits alone on its line in the
+  template. A supplied field renders as a full labelled line (`Exam name: …`); an unsupplied field
+  renders as an empty string, and the blank line it leaves is collapsed away — so there are never empty
+  `Exam name:` / `Exam code:` stubs. Context blocks are conditional, not a fixed skeleton with holes.
+- **Evidence-based reference handling (Req 4.1/4.2):** `referenceMaterial` entries get positional ids
+  `ref-1, ref-2, …` in supplied order, rendered as `[ref-N] <text>`, and truncated to the first
+  `maxReferenceEntries` (server-owned config) with ids staying positional over the retained set. These
+  positional ids are the only identifiers the model is told it may cite.
+- **Prompt-injection defence (Req 8.3/8.4):** supplied reference material and style guidelines are
+  rendered inside the `<<<BEGIN …>>> / <<<END …>>>` data fences the system prompt declares as untrusted
+  data. The builder fences but never obeys supplied content.

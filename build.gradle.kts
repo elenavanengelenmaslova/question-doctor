@@ -96,13 +96,44 @@ subprojects {
             "implementation"("com.amazonaws:aws-lambda-java-core:1.4.0")
             "implementation"("com.amazonaws:aws-lambda-java-events:3.16.1")
 
+            // AWS SDK for Kotlin (NOT the Java SDK). Bedrock Runtime hosts the Converse API the
+            // review adapter calls; all AWS SDK usage is confined to software:infra:aws:*.
             val awsSdkKotlinVersion = "1.6.92"
-            "implementation"("aws.sdk.kotlin:bedrockruntime:$awsSdkKotlinVersion")
+            "implementation"("aws.sdk.kotlin:bedrockruntime:$awsSdkKotlinVersion") {
+                because("Current stable AWS SDK for Kotlin release; Converse API for the Bedrock review adapter")
+            }
+
+            // CRaC API for SnapStart priming hooks. Bundled at runtime — the java25 Lambda runtime
+            // does NOT provide org.crac, and ReviewPriming registers a CRaC resource via
+            // org.crac.Core at init, so the API must be on the runtimeClasspath and in the shadowJar
+            // (a compileOnly scope caused NoClassDefFoundError: org/crac/Core at SnapStart publish).
+            "implementation"("org.crac:crac:1.5.0")
+            "testImplementation"("org.crac:crac:1.5.0")
+
+            // Test dependency versions pinned here; modules reference them without a version.
+            "testImplementation"("io.mockk:mockk:1.14.9")
+
+            // jqwik property-based testing (JUnit 5 platform engine). The aggregate `jqwik`
+            // artifact pulls in jqwik-engine, which registers on the JUnit Platform so
+            // `useJUnitPlatform()` discovers `@Property` tests with no extra engine config.
+            val jqwikVersion = "1.9.2"
+            "testImplementation"("net.jqwik:jqwik:$jqwikVersion")
+
+            // SnakeYAML — test-only. Parses the OpenAPI document (docs/api/openapi.yaml) into a
+            // plain map so the OpenAPI lint/content smoke tests can make structural assertions
+            // without a heavy OpenAPI-validation toolchain. Never on the production request path.
+            "testImplementation"("org.yaml:snakeyaml:2.5")
+
+            // Logback — test-only logging backend used by the content-free-logging property test to
+            // attach an in-memory ListAppender and capture emitted log output (the production backend
+            // is slf4j-simple, which writes to System.err and cannot be inspected). The 1.5.x line is
+            // the SLF4J 2.x-compatible series matching slf4j-api 2.0.17. Never on the request path.
+            "testImplementation"("ch.qos.logback:logback-classic:1.5.18")
         }
 
         // Testing dependencies shared across all modules
         "testImplementation"("org.junit.jupiter:junit-jupiter:6.0.3")
-        "testImplementation"("io.mockk:mockk:1.14.9")
+        "testImplementation"("io.mockk:mockk")
         "testImplementation"(kotlin("test"))
         "testImplementation"("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     }
