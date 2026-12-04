@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QuestionDoctor · Professional theme mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Professional: a calm, component-library look (Mantine-style tokens). No scare, plain wording. */
+  :root {
+    --bg: #f8f9fa; --white: #fff; --border: #dee2e6; --text: #212529; --dimmed: #868e96; --gray1: #f1f3f5;
+    --blue: #228be6; --blue-l: #e7f5ff; --blue-d: #1c7ed6; --green: #2f9e44; --green-l: #ebfbee; --yellow: #f08c00; --yellow-l: #fff4e6;
+    --red: #e03131; --red-l: #fff5f5; --grape: #ae3ec9; --r: 8px; --sh: 0 1px 3px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, -apple-system, "Segoe UI", sans-serif; }
+  .hidden { display: none !important; }
+  header { height: 60px; background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 14px; position: sticky; top: 0; z-index: 5; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .logo i { width: 30px; height: 30px; border-radius: 8px; background: var(--blue); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 15px; }
+  header .right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .segc { display: inline-flex; background: var(--gray1); border-radius: var(--r); padding: 4px; }
+  .segc span { padding: 4px 12px; font-size: 13px; font-weight: 500; color: #495057; border-radius: 6px; cursor: pointer; }
+  .segc span.on { background: var(--white); box-shadow: var(--sh); color: var(--text); }
+  .segc a { padding: 4px 12px; font-size: 13px; font-weight: 500; color: #495057; border-radius: 6px; text-decoration: none; }
+  .segc a:hover { color: var(--text); }
+  .loader { width: 38px; height: 38px; border-radius: 50%; border: 4px solid var(--blue-l); border-top-color: var(--blue); animation: spin .8s linear infinite; margin: 0 auto 14px; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  .progress { text-align: center; padding: 40px 0; } .progress h2 { margin: 0 0 4px; font-size: 18px; } .progress p { color: var(--dimmed); margin: 0; font-size: 14px; }
+  .bar { height: 8px; background: var(--gray1); border-radius: 999px; overflow: hidden; margin: 18px auto 0; max-width: 360px; } .bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 999px; }
+  .err { color: var(--red); font-size: 13px; margin: 0 0 12px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--blue-l); color: var(--blue-d); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+  .page { max-width: 1180px; margin: 28px auto 80px; padding: 0 20px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; }
+  .paper { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--sh); padding: 24px; }
+  h1 { font-size: 24px; margin: 0 0 4px; font-weight: 700; } .sub { color: var(--dimmed); margin: 0 0 22px; }
+  .stepper { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  .st { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .st .c { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; font-weight: 600; color: var(--dimmed); background: var(--white); }
+  .st.done .c { background: var(--blue); border-color: var(--blue); color: #fff; } .st.cur .c { border-color: var(--blue); color: var(--blue); }
+  .st small { display: block; color: var(--dimmed); font-size: 12px; } .st b { font-weight: 600; }
+  .stepper .sep { flex: 1; height: 2px; background: var(--blue); border-radius: 2px; }
+  label.l { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  .desc { color: var(--dimmed); font-size: 12px; margin: -4px 0 6px; }
+  textarea.t, input.t, select.t { width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--white); border: 1px solid #ced4da; border-radius: var(--r); padding: 8px 12px; margin: 0 0 18px; }
+  textarea.t { min-height: 96px; resize: vertical; }
+  textarea.t:focus, input.t:focus, select.t:focus { outline: none; border-color: var(--blue); }
+  .segc.big { margin-bottom: 20px; } .segc.big span { padding: 6px 16px; font-size: 14px; }
+  .optrow { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--border); border-radius: var(--r); padding: 6px 12px; margin-bottom: 8px; }
+  .optrow .radio { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #adb5bd; }
+  .optrow.key { border-color: var(--blue); background: var(--blue-l); } .optrow.key .radio { border: 6px solid var(--blue); }
+  .optrow input { border: none; background: transparent; font: inherit; font-size: 14px; padding: 6px 0; } .optrow input:focus { outline: none; }
+  .optrow .id { font-weight: 600; color: var(--dimmed); font-size: 13px; }
+  .accx { border: 1px solid var(--border); border-radius: var(--r); padding: 12px 16px; margin: 14px 0 20px; font-weight: 500; display: flex; justify-content: space-between; }
+  .accx span { color: var(--dimmed); font-weight: 400; font-size: 13px; }
+  .group { display: flex; justify-content: space-between; gap: 10px; }
+  .btn { font: inherit; font-size: 14px; font-weight: 600; padding: 0 18px; height: 36px; border-radius: var(--r); border: 1px solid #ced4da; background: var(--white); color: var(--text); cursor: pointer; }
+  .btn.filled { background: var(--blue); border-color: var(--blue); color: #fff; } .btn.filled:hover { background: var(--blue-d); }
+  .btn.light { background: var(--blue-l); border-color: transparent; color: var(--blue-d); }
+  .side h3 { font-size: 16px; margin: 0 0 4px; } .side p { color: var(--dimmed); font-size: 13px; margin: 0 0 16px; }
+  .side .paper { position: sticky; top: 84px; }
+  .kv { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; color: #495057; } .kv b { font-weight: 600; color: var(--text); }
+  .divider { border-top: 1px solid var(--border); margin: 8px 0 10px; }
+
+  .badge { display: inline-block; white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; padding: 2px 10px; border-radius: 999px; }
+  .badge.ok { background: var(--green-l); color: var(--green); } .badge.warn { background: var(--yellow-l); color: var(--yellow); }
+  .badge.bad { background: var(--red-l); color: var(--red); } .badge.unk { background: var(--gray1); color: #495057; }
+  .alert { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; border-radius: var(--r); padding: 18px 20px; background: var(--green-l); border: 1px solid #b2f2bb; margin-bottom: 16px; }
+  .alert .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 20px; grid-row: span 2; }
+  .alert h2 { margin: 0; font-size: 20px; color: #2b8a3e; } .alert .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: #495057; }
+  .alert code { font-size: 12px; background: rgba(255,255,255,.7); padding: 1px 6px; border-radius: 4px; }
+  .alert .note { grid-column: 2; font-size: 12px; color: var(--dimmed); }
+  .swap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin-bottom: 18px; }
+  .swap .k { border: 1px solid var(--border); border-radius: var(--r); padding: 12px 14px; background: var(--white); }
+  .swap small { display: block; color: var(--dimmed); font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+  .swap .from { border-left: 4px solid var(--red); } .swap .to { border-left: 4px solid var(--green); }
+  .swap b { margin-right: 6px; } .swap .arrow { color: var(--dimmed); font-size: 20px; }
+  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+  .tabs button { font: inherit; font-size: 14px; font-weight: 500; padding: 10px 16px; border: none; background: none; color: #495057; border-bottom: 2px solid transparent; margin-bottom: -2px; cursor: pointer; }
+  .tabs button.on { color: var(--blue); border-bottom-color: var(--blue); }
+  .tabs .cnt { display: inline-block; margin-left: 6px; font-size: 11px; background: var(--gray1); border-radius: 999px; padding: 0 7px; color: #495057; }
+  .pane { display: none; } .pane.on { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .tile { border: 1px solid var(--border); border-radius: var(--r); padding: 14px; background: var(--white); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .tile:hover { border-color: var(--blue); }
+  .tile h4 { margin: 0 0 8px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .tile p { margin: 0; font-size: 13px; color: #495057; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile .after { margin-top: 8px; font-size: 12px; color: var(--dimmed); }
+  .acc { border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 8px; background: var(--white); }
+  .acc summary { list-style: none; cursor: pointer; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
+  .acc summary h4 { margin: 0; font-size: 15px; font-weight: 600; }
+  .acc summary .first { grid-column: 1 / -1; color: #495057; font-size: 14px; } .acc summary .first a { color: var(--blue); font-weight: 500; }
+  .acc[open] summary .first { display: none; }
+  .acc .body { padding: 0 16px 16px; font-size: 14px; }
+  .acc .meta { font-size: 12px; color: var(--dimmed); margin-bottom: 8px; }
+  .acc ul { padding-left: 18px; margin: 10px 0 0; }
+  .acc .after { margin-top: 12px; padding: 10px 12px; background: var(--gray1); border-radius: var(--r); font-size: 13px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmp .q { border: 1px solid var(--border); border-radius: var(--r); padding: 14px; }
+  .cmp h4 { margin: 0 0 8px; font-size: 13px; color: var(--dimmed); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .cmp ol { list-style: none; padding: 0; margin: 0; }
+  .cmp li { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; font-size: 14px; }
+  .cmp li.key { border-color: var(--green); background: var(--green-l); } .cmp li.chg { box-shadow: inset 3px 0 0 var(--yellow); }
+  .cmp li .ex { display: block; color: var(--dimmed); font-size: 12px; margin-top: 3px; }
+  .chg-list { padding-left: 18px; font-size: 14px; } .chg-list code { background: var(--gray1); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+  .ev h4 { font-size: 14px; margin: 14px 0 8px; } .ev .item { border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; margin-bottom: 8px; font-size: 14px; }
+  .resfoot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  @media (max-width: 760px) {
+    .page { grid-template-columns: minmax(0, 1fr); padding: 0 12px; margin-top: 16px; } .side { display: none; }
+    .swap, .cmp, .grid { grid-template-columns: 1fr; } .swap .arrow { transform: rotate(90deg); justify-self: center; }
+    .who { display: none; } header { padding: 0 12px; } .segc span { padding: 4px 8px; font-size: 12px; }
+    .st small { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>Q</i>QuestionDoctor</div>
+  <div class="right"><div class="segc"><a href="containment-flow.html#enter">Containment</a><a href="mad-scientist-flow.html#enter">Mad Scientist</a><span class="on">Professional</span></div><span class="who" style="color:var(--dimmed);font-size:13px">demo@questiondoctor.example · <a href="containment-flow.html" style="color:inherit">Sign out</a></span><div class="avatar">DE</div></div>
+</header>
+
+<main class="page">
+  <section class="paper">
+    <div id="entry">
+      <h1>Review a question</h1>
+      <p class="sub">QuestionDoctor checks the question, proposes a corrected version if needed, and re-checks it.</p>
+      <div class="stepper"><div class="st" id="st1"><div class="c">1</div><div><b>Question</b><small>Stem and format</small></div></div><div class="sep" id="sep"></div><div class="st" id="st2"><div class="c">2</div><div><b>Answers</b><small>Options and key</small></div></div></div>
+      <div class="step" data-step="1">
+        <label class="l" for="stem">Question</label>
+        <p class="desc">Exactly as candidates will see it. <a href="#" id="example" style="color:var(--blue)">Load an example</a></p>
+        <textarea class="t" id="stem" placeholder="e.g. A company wants to … Which AWS service should it use?"></textarea>
+        <label class="l">Correct answers</label>
+        <div class="segc big" id="fmt"><span class="on" data-f="single">Single answer</span><span data-f="multi">Multiple answer</span></div>
+      </div>
+      <div class="step" data-step="2">
+        <label class="l">Answer options</label>
+        <p class="desc" id="markHint">Select the correct answer.</p>
+        <div id="opts"></div>
+        <p style="margin:6px 0 0"><a href="#" id="addOpt" style="color:var(--blue);font-size:14px;font-weight:500">+ Add answer</a></p>
+        <details class="accx" style="display:block"><summary style="cursor:pointer;display:flex;justify-content:space-between">+ Extra for this question <span>Learning objective, reference notes · optional</span></summary>
+          <div style="margin-top:12px"><label class="l">Learning objective</label><input class="t" placeholder="e.g. Choose the right NLP task for a business problem" />
+          <label class="l">Reference notes</label><textarea class="t" style="min-height:70px;margin:0" placeholder="Paste a passage from your study material or docs…"></textarea></div></details>
+      </div>
+      <p class="err hidden" id="err"></p>
+      <div class="group"><button class="btn" id="back">Back</button><button class="btn filled" id="next">Next</button></div>
+    </div>
+    <div id="progress" class="progress hidden"><div class="loader"></div><h2>Reviewing your question</h2><p>Status <code id="pStatus">ACCEPTED</code> · <span id="pTime">0 s</span></p><div class="bar"><i id="pBar"></i></div>
+      <p style="margin-top:14px;font-size:12px">Prototype: 4 s here; the real run takes about a minute.</p></div>
+    <div id="results" class="hidden"></div>
+  </section>
+  <aside class="side">
+    <div class="paper">
+      <h3>Exam session</h3>
+      <p>Applies to every question you review until you change it.</p>
+      <label class="l" for="exPreset">Exam</label>
+      <select class="t" id="exPreset">
+        <option value="">None (general checks only)</option>
+        <option value="AIF-C01">AIF-C01 · AWS Certified AI Practitioner</option>
+        <option value="CLF-C02">CLF-C02 · AWS Certified Cloud Practitioner</option>
+        <option value="SAA-C03">SAA-C03 · AWS Certified Solutions Architect – Associate</option>
+        <option value="DVA-C02">DVA-C02 · AWS Certified Developer – Associate</option>
+        <option value="MLA-C01">MLA-C01 · AWS Certified Machine Learning Engineer – Associate</option>
+        <option value="SAP-C02">SAP-C02 · AWS Certified Solutions Architect – Professional</option>
+        <option value="other">Other…</option>
+      </select>
+      <div id="examOther" class="hidden"><label class="l" for="exName">Exam name</label><input class="t" id="exName" placeholder="e.g. CompTIA Security+" /><label class="l" for="exCode">Exam code <span style="color:var(--dimmed);font-weight:400">optional</span></label><input class="t" id="exCode" placeholder="e.g. SY0-701" /></div>
+      <label class="l" for="exLevel">Target level</label>
+      <select class="t" id="exLevel"><option value="">Not set</option><option value="FOUNDATIONAL">Foundational</option><option value="ASSOCIATE">Associate</option><option value="PROFESSIONAL">Professional</option><option value="EXPERT">Expert</option><option value="other">Other…</option></select>
+      <div id="levelOther" class="hidden"><input class="t" id="exLevelText" placeholder="e.g. Grade 10, first-year university" /></div>
+      <div class="divider"></div>
+      <div id="stats"></div>
+    </div>
+  </aside>
+</main>
+
+<script src="live-inspection.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const firstSentence = (t) => (String(t).match(/^.*?[.!?](\s|$)/) || [t])[0];
+  const DIM = { FACTUAL_CORRECTNESS: "Factual correctness", CLARITY_AND_AMBIGUITY: "Clarity", ANSWER_AND_DISTRACTOR_QUALITY: "Answers and distractors", DIFFICULTY_APPROPRIATENESS: "Difficulty", EXAM_STYLE_ALIGNMENT: "Exam style", LEARNING_OBJECTIVE_ALIGNMENT: "Learning objective", REFERENCE_MATERIAL_SUPPORT: "Reference support" };
+  const TONE = { PASS: "ok", APPROPRIATE: "ok", CONCERNS: "warn", TOO_EASY: "warn", TOO_DIFFICULT: "warn", FAIL: "bad", INSUFFICIENT_BASIS: "unk" };
+  const LABEL = { PASS: "Pass", APPROPRIATE: "Appropriate", CONCERNS: "Concerns", TOO_EASY: "Too easy", TOO_DIFFICULT: "Too difficult", FAIL: "Fail", INSUFFICIENT_BASIS: "Insufficient basis" };
+  const badge = (v) => `<span class="badge ${TONE[v]}">${LABEL[v]}</span>`;
+  const o = window.LIVE.report.original;
+
+  /* 2-step entry */
+  const blank = () => ({ t: "", k: false });
+  const st = { step: 1, format: "single", opts: [blank(), blank(), blank(), blank()] };
+  const L = "ABCDEFGHIJ";
+  function renderOpts() {
+    $("markHint").textContent = st.format === "single" ? "Select the correct answer." : "Select every correct answer (two or three).";
+    $("opts").innerHTML = "";
+    st.opts.forEach((x, i) => {
+      const row = document.createElement("div");
+      row.className = "optrow" + (x.k ? " key" : "");
+      row.innerHTML = `<span class="radio" style="cursor:pointer;${st.format === "multi" ? "border-radius:4px" : ""}" role="checkbox" aria-label="Mark ${L[i]} correct"></span><input placeholder="Answer ${L[i]}" value="${esc(x.t)}" /><span class="id">${L[i]}</span>`;
+      row.querySelector("input").oninput = (e) => { x.t = e.target.value; stats(); };
+      row.querySelector(".radio").onclick = () => { if (st.format === "single") st.opts.forEach((y) => (y.k = false)); x.k = st.format === "single" ? true : !x.k; renderOpts(); stats(); };
+      $("opts").appendChild(row);
+    });
+  }
+  $("addOpt").onclick = (e) => { e.preventDefault(); if (st.opts.length < 10) { st.opts.push(blank()); renderOpts(); } };
+  $("fmt").querySelectorAll("span").forEach((s) => (s.onclick = () => {
+    st.format = s.dataset.f; $("fmt").querySelectorAll("span").forEach((x) => x.classList.toggle("on", x === s));
+    if (st.format === "single") { let seen = false; st.opts.forEach((x) => { if (x.k && !seen) seen = true; else x.k = false; }); }
+    renderOpts(); stats();
+  }));
+  $("example").onclick = (e) => { e.preventDefault(); $("stem").value = o.stem; st.opts = o.options.map((x) => ({ t: x.text, k: x.isCorrect })); renderOpts(); stats(); };
+  $("stem").oninput = stats;
+  function go(step) {
+    st.step = step; $("err").classList.add("hidden");
+    document.querySelectorAll(".step").forEach((s) => s.classList.toggle("hidden", +s.dataset.step !== step));
+    $("st1").className = "st " + (step > 1 ? "done" : "cur"); $("st1").querySelector(".c").textContent = step > 1 ? "✓" : "1";
+    $("st2").className = "st " + (step === 2 ? "cur" : ""); $("sep").style.background = step > 1 ? "var(--blue)" : "var(--border)";
+    $("back").style.visibility = step === 1 ? "hidden" : "visible";
+    $("next").textContent = step === 1 ? "Next" : "Review question";
+  }
+  function problem() {
+    if (st.step === 1 && !$("stem").value.trim()) return "Enter the question first.";
+    if (st.step === 2) {
+      const filled = st.opts.filter((x) => x.t.trim()).length, keys = st.opts.filter((x) => x.k).length;
+      if (filled < 2) return "Add at least two answers.";
+      if (st.format === "single" && keys !== 1) return "Select exactly one correct answer.";
+      if (st.format === "multi" && keys < 2) return "Select at least two correct answers.";
+    }
+    return "";
+  }
+  $("next").onclick = () => { const p = problem(); if (p) { $("err").textContent = p; $("err").classList.remove("hidden"); return; } if (st.step === 1) go(2); else start(); };
+  $("back").onclick = () => go(1);
+
+  /* exam session (same presets and storage as the other themes) */
+  const PRESETS = { "AIF-C01": ["AWS Certified AI Practitioner", "FOUNDATIONAL"], "CLF-C02": ["AWS Certified Cloud Practitioner", "FOUNDATIONAL"], "SAA-C03": ["AWS Certified Solutions Architect – Associate", "ASSOCIATE"], "DVA-C02": ["AWS Certified Developer – Associate", "ASSOCIATE"], "MLA-C01": ["AWS Certified Machine Learning Engineer – Associate", "ASSOCIATE"], "SAP-C02": ["AWS Certified Solutions Architect – Professional", "PROFESSIONAL"] };
+  const KEY = "qd.examSession";
+  const exam = () => { const p = $("exPreset").value; if (PRESETS[p]) return { name: PRESETS[p][0], code: p }; if (p === "other") return { name: $("exName").value.trim(), code: $("exCode").value.trim() }; return { name: "", code: "" }; };
+  const sync = () => { $("examOther").classList.toggle("hidden", $("exPreset").value !== "other"); $("levelOther").classList.toggle("hidden", $("exLevel").value !== "other"); };
+  const save = () => { sync(); localStorage.setItem(KEY, JSON.stringify({ preset: $("exPreset").value, name: $("exName").value, code: $("exCode").value, level: $("exLevel").value, levelText: $("exLevelText").value })); stats(); };
+  $("exPreset").onchange = () => { const p = PRESETS[$("exPreset").value]; if (p) $("exLevel").value = p[1]; save(); };
+  ["exName", "exCode", "exLevel", "exLevelText"].forEach((id) => ($(id).onchange = save));
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { $("exPreset").value = s.preset || ""; $("exName").value = s.name || ""; $("exCode").value = s.code || ""; $("exLevel").value = s.level || ""; $("exLevelText").value = s.levelText || ""; } } catch {}
+  function stats() {
+    const n = st.opts.filter((x) => x.t.trim()).length, k = st.opts.filter((x) => x.k).length;
+    $("stats").innerHTML = `<div class="kv">Question <b>${$("stem").value.trim() ? "Written" : "—"}</b></div><div class="kv">Format <b>${st.format === "single" ? "Single answer" : "Multiple answer"}</b></div><div class="kv">Answers <b>${n} of ${st.opts.length}</b></div><div class="kv">Marked correct <b>${k}</b></div><div class="kv">Exam <b>${exam().code || (exam().name ? "Set" : "None")}</b></div>`;
+  }
+
+  /* progress: a plain loader, no animation theatre */
+  function start() {
+    $("entry").classList.add("hidden"); $("progress").classList.remove("hidden");
+    $("pBar").animate([{ width: "4%" }, { width: "92%" }], { duration: 4000, fill: "forwards", easing: "ease-out" });
+    const t0 = Date.now();
+    const tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $("pTime").textContent = `${s} s`; if (s >= 1) $("pStatus").textContent = "RUNNING"; }, 250);
+    setTimeout(() => { clearInterval(tick); $("progress").classList.add("hidden"); __screen("results"); }, 4000);
+  }
+
+  let tab = "ov";
+  function renderResults() {
+    const r = window.LIVE.report, before = r.review.assessments, after = r.proposal?.revalidation?.review?.assessments || [], p = r.proposal?.question;
+    const afterOf = (d) => after.find((a) => a.dimension === d);
+    const keyOf = (q) => q.options.filter((x) => x.isCorrect).map((x) => x.id.toUpperCase()).join(", ");
+    const keyText = (q) => q.options.filter((x) => x.isCorrect).map((x) => x.text).join(" / ");
+    const changes = r.changes?.length ? r.changes : r.proposal?.diff?.changes || [];
+    const cites = r.proposal?.citations || [], unresolved = r.unresolvedFindings || [];
+    const clear = after.filter((a) => TONE[a.verdict] === "ok").length;
+    const tiles = before.map((a) => { const af = afterOf(a.dimension); return `<button class="tile" data-dim="${a.dimension}"><h4>${DIM[a.dimension]} ${badge(a.verdict)}</h4><p>${esc(firstSentence(a.explanation))}</p>${af && af.verdict !== a.verdict ? `<div class="after">After repair: ${badge(af.verdict)}</div>` : ""}</button>`; }).join("");
+    const acc = before.map((a) => { const af = afterOf(a.dimension); return `<details class="acc" id="acc-${a.dimension}"><summary><h4>${DIM[a.dimension]}</h4>${badge(a.verdict)}<span class="first">${esc(firstSentence(a.explanation))} <a>Read more</a></span></summary>
+      <div class="body"><div class="meta">Basis: ${a.evidenceBasis === "MODEL_KNOWLEDGE" ? "model judgment" : a.evidenceBasis.toLowerCase()}${a.confidence != null ? ` · confidence ${Math.round(a.confidence * 100)}%` : ""}</div>${esc(a.explanation)}
+      ${a.suggestions?.length ? `<ul>${a.suggestions.map((s) => `<li>${esc(s.message)}</li>`).join("")}</ul>` : ""}${af ? `<div class="after"><b>After repair</b> ${badge(af.verdict)} ${esc(af.explanation)}</div>` : ""}</div></details>`; }).join("");
+    const li = (q, other, isProp) => q.options.map((x) => { const y = other.options.find((z) => z.id === x.id); const chg = isProp && y && (y.isCorrect !== x.isCorrect || y.text !== x.text || (y.explanation || "") !== (x.explanation || ""));
+      return `<li class="${x.isCorrect ? "key" : ""} ${chg ? "chg" : ""}"><b>${x.id.toUpperCase()}</b> ${esc(x.text)}${x.explanation ? `<span class="ex">${esc(x.explanation)}</span>` : ""}</li>`; }).join("");
+    $("results").innerHTML = `
+      <div class="alert"><div class="ic">✓</div><h2>Repaired</h2><div class="facts"><span>Verdict <code>${r.verdict}</code></span><span>Answer key ${keyOf(o)} → ${keyOf(p)}</span><span>Repair attempts ${r.attempts}</span><span>Re-check ${clear}/${after.length} pass</span><span>${cites.length} note cited</span></div>
+        <div class="note">The verdict is computed by the backend from the tool results.</div></div>
+      <div class="swap"><div class="k from"><small>Original key</small><b>${keyOf(o)}</b>${esc(keyText(o))}</div><div class="arrow">→</div><div class="k to"><small>Corrected key</small><b>${keyOf(p)}</b>${esc(keyText(p))}</div></div>
+      <div class="tabs"><button data-p="ov">Overview</button><button data-p="fi">Findings<span class="cnt">${before.length}</span></button><button data-p="cm">Corrected question<span class="cnt">${changes.length}</span></button><button data-p="ev">Evidence<span class="cnt">${cites.length + unresolved.length}</span></button></div>
+      <div class="pane" data-pane="ov"><div class="grid">${tiles}</div></div>
+      <div class="pane" data-pane="fi">${acc}</div>
+      <div class="pane" data-pane="cm"><div class="cmp"><div class="q"><h4>Original</h4><p>${esc(o.stem)}</p><ol>${li(o, p, false)}</ol></div><div class="q"><h4>Corrected</h4><p>${esc(p.stem)}</p><ol>${li(p, o, true)}</ol></div></div>
+        <ul class="chg-list">${changes.map((c) => `<li><code>${esc(c.target)}</code> ${esc(c.what)}${c.why ? ` <span style="color:var(--dimmed)">· ${esc(c.why)}</span>` : ""}</li>`).join("")}</ul></div>
+      <div class="pane ev" data-pane="ev"><h4>Citations</h4>${cites.map((c) => `<div class="item"><code>${esc(c.chunkId)}</code> ${esc(c.supports)}</div>`).join("") || '<div class="item">None.</div>'}
+        <h4>Unresolved findings</h4>${unresolved.map((f) => `<div class="item">${esc(f.finding)}</div>`).join("") || '<div class="item">None.</div>'}</div>
+      <div class="resfoot"><button class="btn light" id="copyFix">Copy corrected question</button><button class="btn filled" id="again">Review another question</button></div>`;
+    const show = (k) => { tab = k; document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.p === k)); document.querySelectorAll(".pane").forEach((x) => x.classList.toggle("on", x.dataset.pane === k)); };
+    document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => show(b.dataset.p)));
+    document.querySelectorAll(".tile").forEach((t) => (t.onclick = () => { show("fi"); const a = $("acc-" + t.dataset.dim); a.open = true; a.scrollIntoView({ behavior: "smooth" }); }));
+    $("copyFix").onclick = () => { navigator.clipboard?.writeText(`${p.stem}\n\n${p.options.map((x) => `${x.id.toUpperCase()}. ${x.text}${x.isCorrect ? " (correct)" : ""}`).join("\n")}`); $("copyFix").textContent = "Copied"; };
+    $("again").onclick = () => { tab = "ov"; $("stem").value = ""; st.opts = [blank(), blank(), blank(), blank()]; renderOpts(); stats(); go(1); __screen("entry"); scrollTo(0, 0); };
+    show(tab); window.__show = show;
+  }
+  window.__screen = (s) => { $("entry").classList.toggle("hidden", s !== "entry"); $("results").classList.toggle("hidden", s !== "results"); if (s === "results") renderResults(); };
+  sync(); renderOpts(); stats(); go(1);
+  __screen(location.hash === "#results" ? "results" : "entry");
+</script>
+</body>
+</html>

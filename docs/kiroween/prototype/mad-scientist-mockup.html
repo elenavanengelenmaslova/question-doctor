@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QuestionDoctor · Mad Scientist theme mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
+<style>
+  /* Mad Scientist: every review dimension is its own experiment with its own colour */
+  :root {
+    --wall: #150b22; --bench: #22132f; --card: #1d1029; --line: #3b2652; --ink: #f4ecff; --dim: #a996c4;
+    --lime: #9dff3a; --cyan: #29e7ff; --magenta: #ff3ecf; --orange: #ff9a1f; --violet: #a77bff; --yellow: #ffe14a; --teal: #2fffc1;
+    --bolt: #e9dcff;
+    --title: "Creepster", "Chiller", fantasy; --type: "Special Elite", "Courier New", monospace; --body: "Nunito", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--wall); color: var(--ink); font-family: var(--body); }
+  body { min-height: 100vh; position: relative; overflow-x: hidden; }
+  .hidden { display: none !important; }
+
+  /* ---------- the lab wall: chalk formulas, flickering lightning, a shelf of glowing flasks ---------- */
+  .wall { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 40% 30% at 12% 18%, rgba(157,255,58,.10), transparent 70%),
+      radial-gradient(ellipse 40% 30% at 88% 22%, rgba(255,62,207,.12), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 110%, rgba(41,231,255,.12), transparent 70%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 2px, transparent 2px 46px),
+      var(--wall); }
+  .chalk { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .09; font: 22px var(--type); color: #fff; }
+  .chalk span { position: absolute; transform: rotate(-6deg); white-space: nowrap; }
+  .bolt { position: fixed; top: 0; width: 120px; height: 340px; pointer-events: none; z-index: 0; opacity: 0; filter: drop-shadow(0 0 12px var(--bolt)); animation: strike 7s infinite; }
+  .bolt.l { left: 3%; } .bolt.r { right: 4%; animation-delay: 3.3s; transform: scaleX(-1); }
+  @keyframes strike { 0%, 90%, 100% { opacity: 0 } 91% { opacity: 1 } 92% { opacity: .2 } 93% { opacity: .9 } 95% { opacity: 0 } }
+  .flash { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: rgba(233,220,255,.06); opacity: 0; animation: strike 7s infinite; }
+  .shelf { position: fixed; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; z-index: 0; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 4vw; opacity: .5;
+    background: linear-gradient(transparent 0 84%, #2b1a14 84% 90%, #120a08 90%); }
+  .shelf svg { width: 54px; height: 90px; margin-bottom: 14px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { position: sticky; top: 0; z-index: 10; background: rgba(21,11,34,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .topbar .in { height: 64px; display: flex; align-items: center; gap: 16px; padding: 0 clamp(16px, 3vw, 40px); }
+  .brand { font: 32px var(--title); letter-spacing: 2px; color: var(--lime); text-shadow: 0 0 14px rgba(157,255,58,.55); white-space: nowrap; }
+  .brand small { font: 14px var(--type); color: var(--dim); letter-spacing: 0; margin-left: 12px; text-shadow: none; }
+  .topbar .right { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--dim); font-size: 14px; }
+  .seg { display: inline-flex; border-radius: 999px; padding: 3px; background: #0f0818; border: 1px solid var(--line); }
+  .seg span { padding: 6px 14px; white-space: nowrap; border-radius: 999px; font: 700 12px var(--body); letter-spacing: 1px; color: var(--dim); cursor: pointer; }
+  .seg span.on { background: linear-gradient(90deg, var(--magenta), var(--violet)); color: #fff; box-shadow: 0 0 14px rgba(255,62,207,.5); }
+  .wire { height: 4px; background: linear-gradient(90deg, var(--lime), var(--cyan), var(--magenta), var(--orange), var(--violet), var(--lime)); background-size: 200% 100%; animation: current 4s linear infinite; }
+  @keyframes current { to { background-position: 200% 0 } }
+
+  /* ---------- page ---------- */
+  .page { position: relative; z-index: 2; max-width: 1200px; margin: 30px auto 150px; padding: 0 20px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 28px; }
+  .card { background: linear-gradient(180deg, rgba(36,20,52,.96), rgba(26,14,38,.96)); border: 1px solid var(--line); border-radius: 18px; padding: 28px 32px; box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04); }
+  h2 { font: 40px var(--title); letter-spacing: 2px; margin: 0 0 4px; color: var(--magenta); text-shadow: 0 0 18px rgba(255,62,207,.5); }
+  .lede { color: var(--dim); margin: 0 0 22px; font-size: 15px; }
+  label.l { display: block; font: 15px var(--type); color: #d7c9ee; margin: 0 0 8px; }
+  textarea.t, input.t, select.t { width: 100%; background: #12091c; border: 1px solid #4a3166; border-radius: 12px; color: var(--ink); font: 16px var(--body); padding: 12px 14px; margin: 0 0 18px; }
+  textarea.t { min-height: 110px; line-height: 1.5; resize: vertical; }
+  textarea.t:focus, input.t:focus, select.t:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+
+  /* stepper: two test tubes that fill as you go */
+  .tubes { display: flex; gap: 18px; align-items: center; margin: 0 0 22px; font: 15px var(--type); color: var(--dim); }
+  .tube { display: flex; align-items: center; gap: 10px; }
+  .tube i { width: 16px; height: 40px; border: 2px solid #6d5294; border-top: none; border-radius: 0 0 9px 9px; position: relative; overflow: hidden; }
+  .tube i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--fill, 0%); background: var(--c, var(--lime)); box-shadow: 0 0 10px var(--c, var(--lime)); }
+  .tube.cur { color: var(--ink); }
+  .tubes .pipe { flex: 1; height: 3px; border-radius: 3px; background: repeating-linear-gradient(90deg, #4a3166 0 10px, transparent 10px 16px); }
+
+  .seg2 { display: inline-flex; gap: 10px; margin: 0 0 22px; flex-wrap: wrap; }
+  .seg2 button { border: 1px solid #4a3166; background: #12091c; color: var(--dim); border-radius: 14px; padding: 12px 18px; font: 700 15px var(--body); text-align: left; cursor: pointer; }
+  .seg2 button small { display: block; font: 400 12px var(--body); color: #8571a3; margin-top: 2px; }
+  .seg2 button.on { color: #fff; border-color: var(--cyan); background: rgba(41,231,255,.1); box-shadow: 0 0 18px rgba(41,231,255,.25); }
+
+  /* answer options as corked vials, a different liquid each */
+  .vial { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; background: #12091c; border: 1px solid #3f2a58; border-radius: 14px; padding: 8px 14px 8px 8px; margin-bottom: 10px; }
+  .vial .v { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 900 18px var(--body); color: #12091c; background: var(--c); box-shadow: 0 0 14px var(--c); }
+  .vial input { background: transparent; border: none; color: var(--ink); font: 16px var(--body); padding: 8px 0; }
+  .vial input:focus { outline: none; }
+  .vial .mark { font: 700 12px var(--body); letter-spacing: 1px; color: #8571a3; display: flex; gap: 8px; align-items: center; white-space: nowrap; cursor: pointer; }
+  .vial .mark i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #8571a3; }
+  .vial.key { border-color: var(--lime); background: rgba(157,255,58,.07); }
+  .vial.key .mark { color: var(--lime); } .vial.key .mark i { background: var(--lime); border-color: var(--lime); box-shadow: 0 0 12px var(--lime); }
+  .extras { border: 1px dashed #5a3d7c; border-radius: 14px; padding: 14px 16px; color: var(--cyan); font: 15px var(--type); margin: 14px 0 22px; }
+  .extras span { color: #8571a3; font: 13px var(--body); margin-left: 8px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .btn { border: 1px solid #5a3d7c; background: transparent; color: var(--ink); border-radius: 999px; padding: 13px 22px; font: 900 15px var(--body); letter-spacing: .5px; cursor: pointer; }
+  .btn.go { border: none; color: #170b22; background: linear-gradient(90deg, var(--lime), var(--cyan)); box-shadow: 0 0 22px rgba(157,255,58,.45); }
+  .btn.go:hover { filter: brightness(1.08); }
+
+  /* journal (exam session) */
+  .journal { position: sticky; top: 92px; }
+  .journal h3 { font: 26px var(--title); color: var(--orange); letter-spacing: 1px; margin: 0 0 6px; text-shadow: 0 0 12px rgba(255,154,31,.45); }
+  .journal .tape { position: absolute; top: -12px; left: 40%; width: 90px; height: 24px; background: rgba(255,225,74,.65); transform: rotate(-4deg); border-radius: 3px; }
+  .journal p { color: var(--dim); font-size: 14px; margin: 0 0 16px; }
+  .journal select.t, .journal input.t { font-size: 14px; padding: 10px 12px; }
+  .rack { display: flex; gap: 8px; justify-content: center; margin: 4px 0 18px; }
+  .rack svg { width: 38px; height: 64px; }
+  .stat { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); padding: 3px 0; } .stat b { color: var(--ink); }
+  .stats { border-top: 1px dashed #4a3166; padding-top: 12px; }
+
+  /* ---------- results ---------- */
+  .hero { position: relative; overflow: hidden; border-radius: 18px; padding: 26px 30px; margin-bottom: 18px; border: 1px solid #5a3d7c;
+    background: radial-gradient(ellipse at 20% 50%, rgba(157,255,58,.18), transparent 60%), radial-gradient(ellipse at 90% 0%, rgba(255,62,207,.22), transparent 55%), #1a0e26;
+    display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; align-items: center; }
+  .hero .word { font: clamp(54px, 7vw, 88px) var(--title); line-height: 1; color: var(--lime); text-shadow: 0 0 20px rgba(157,255,58,.8), 0 0 60px rgba(157,255,58,.4); animation: zap 3s infinite; }
+  @keyframes zap { 0%, 86%, 100% { filter: none } 88% { filter: brightness(1.8) } 90% { filter: brightness(.7) } 92% { filter: brightness(1.5) } }
+  .hero .facts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font: 700 13px var(--body); padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid #4a3166; color: #e6dcf7; }
+  .chip code { font: 12px var(--type); color: var(--dim); }
+  .hero .note { grid-column: 1 / -1; color: #8571a3; font-size: 12px; }
+  .hero .coil { position: absolute; right: -10px; bottom: -20px; width: 160px; opacity: .55; }
+  .swap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; margin-bottom: 18px; }
+  .swap .k { border-radius: 16px; padding: 14px 16px; border: 1px solid; }
+  .swap small { display: block; font: 13px var(--type); color: var(--dim); margin-bottom: 6px; }
+  .swap b { font: 900 20px var(--body); margin-right: 8px; }
+  .swap .from { border-color: #ff5d7a; background: rgba(255,93,122,.08); } .swap .from b { color: #ff5d7a; }
+  .swap .to { border-color: var(--lime); background: rgba(157,255,58,.08); } .swap .to b { color: var(--lime); }
+  .swap .arrow { font: 34px var(--title); color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+  .narbar { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; background: rgba(167,123,255,.08); border: 1px dashed #6d5294; font-size: 14px; }
+  .narbar small { flex-basis: 100%; order: 3; color: #8571a3; font-size: 12px; }
+  .narbar a { margin-left: auto; color: var(--cyan); font-weight: 700; cursor: pointer; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid #4a3166; background: transparent; color: var(--dim); border-radius: 999px; padding: 9px 16px; font: 700 14px var(--body); cursor: pointer; }
+  .tabs button em { font-style: normal; opacity: .7; margin-left: 6px; }
+  .tabs button.on { color: #170b22; background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 14px rgba(41,231,255,.4); }
+  .pane { display: none; } .pane.on { display: block; }
+
+  /* overview: one flask per experiment; liquid colour = dimension, state = verdict */
+  .flasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .flask { border-radius: 16px; min-width: 0; border: 1px solid #3f2a58; background: #150b20; padding: 14px; display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: start; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  .flask:hover { border-color: var(--c); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 30%, transparent); }
+  .flask.bad-tile { border-color: #ff5d7a; box-shadow: 0 0 22px rgba(255,93,122,.25); animation: alarm 2.2s ease-in-out infinite; }
+  @keyframes alarm { 50% { box-shadow: 0 0 34px rgba(255,93,122,.45); } }
+  .flask .b { margin: 0 6px 4px 0; }
+  .flask .aft { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .flask svg { width: 62px; height: 84px; overflow: visible; }
+  .flask h4 { margin: 0 0 6px; font: 900 15px var(--body); color: var(--c); }
+  .flask p { margin: 6px 0 0; color: #cdbfe4; font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bubble { animation: bub 2.4s ease-in infinite; } @keyframes bub { from { transform: translateY(0); opacity: .9 } to { transform: translateY(-34px); opacity: 0 } }
+  .boil .bubble { animation-duration: .9s; }
+  .smoke { animation: smoke 2.6s ease-out infinite; opacity: 0; filter: blur(3px); } @keyframes smoke { 0% { transform: translateY(0) scale(.6); opacity: .7 } 100% { transform: translateY(-40px) scale(1.6); opacity: 0 } }
+
+  .b { display: inline-block; white-space: nowrap; padding: 3px 9px; border-radius: 999px; font: 900 11px var(--body); letter-spacing: .6px; border: 1px solid currentColor; }
+  .b.ok { color: var(--lime); background: rgba(157,255,58,.08); } .b.warn { color: var(--orange); background: rgba(255,154,31,.08); }
+  .b.bad { color: #ff5d7a; background: rgba(255,93,122,.1); } .b.unk { color: #b9a9d6; border-style: dashed; }
+
+  .acc { border-radius: 16px; border: 1px solid #3f2a58; border-left: 6px solid var(--c); background: #150b20; margin-bottom: 10px; }
+  .acc summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 14px 16px; align-items: center; }
+  .acc summary h4 { margin: 0; font: 900 16px var(--body); color: var(--c); }
+  .acc summary .first { grid-column: 1 / -1; color: #cdbfe4; font-size: 14px; }
+  .acc summary .first a { color: var(--cyan); font-weight: 700; }
+  .acc[open] summary .first { display: none; }
+  .acc .body { padding: 0 16px 16px; font-size: 15px; line-height: 1.6; color: #efe6fb; }
+  .acc .basis { font: 13px var(--type); color: #8571a3; margin-bottom: 8px; }
+  .acc ul { padding-left: 18px; color: #dcd0ef; margin: 10px 0 0; }
+  .acc .after { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #4a3166; font-size: 14px; color: #cdbfe4; }
+
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cmp .q { border-radius: 16px; border: 1px solid #3f2a58; background: #150b20; padding: 16px; }
+  .cmp h4 { margin: 0 0 10px; font: 15px var(--type); color: var(--dim); }
+  .cmp .q p { margin: 0 0 12px; line-height: 1.5; }
+  .cmp ol { list-style: none; margin: 0; padding: 0; }
+  .cmp li { border-radius: 12px; border: 1px solid #3a2652; padding: 9px 11px; margin-bottom: 7px; font-size: 14px; }
+  .cmp li.key { border-color: var(--lime); } .cmp li.chg { box-shadow: 0 0 0 2px var(--magenta); }
+  .cmp li .ex { display: block; color: #9a87b8; font-size: 12px; margin-top: 4px; }
+  .chg-list { padding-left: 18px; margin: 14px 0 0; color: #dcd0ef; } .chg-list code { color: var(--magenta); font-family: var(--type); }
+  .ev h4 { font: 15px var(--type); color: var(--dim); margin: 14px 0 8px; }
+  .ev .item { border-radius: 12px; border: 1px solid #3f2a58; background: #150b20; padding: 12px 14px; margin-bottom: 8px; font-size: 14px; } .ev code { color: var(--teal); }
+  .resfoot { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+
+  @media (max-width: 760px) {
+    .page { grid-template-columns: minmax(0, 1fr); padding: 0 12px; margin-top: 16px; }
+    .journal, .brand small, .who { display: none; }
+    .card { padding: 20px 16px; } h2 { font-size: 32px; }
+    .hero { grid-template-columns: 1fr; } .hero .coil { display: none; }
+    .swap { grid-template-columns: 1fr; } .swap .arrow { transform: rotate(90deg); justify-self: center; }
+    .cmp, .flasks { grid-template-columns: 1fr; }
+    .brand { font-size: 24px; } .seg span { padding: 6px 9px; font-size: 11px; }
+    .shelf { opacity: .3; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wall"></div>
+<div class="chalk"><span style="left:6%;top:22%">∂Q/∂t = ψ · ☠</span><span style="left:62%;top:14%">E = mc² + ¾ ⚡</span><span style="left:30%;top:72%">H₂SO₄ + ? → !!!</span><span style="left:74%;top:60%">∫ distractor · dx</span><span style="left:12%;top:48%">Σ (pass) ≥ 5</span></div>
+<svg class="bolt l" viewBox="0 0 120 340"><path d="M70 0 L30 150 L62 150 L20 340 L100 120 L64 120 L96 0 Z" fill="#e9dcff" /></svg>
+<svg class="bolt r" viewBox="0 0 120 340"><path d="M70 0 L30 150 L62 150 L20 340 L100 120 L64 120 L96 0 Z" fill="#e9dcff" /></svg>
+<div class="flash"></div>
+<div class="shelf" id="shelf"></div>
+
+<header class="topbar">
+  <div class="in">
+    <div class="brand">QuestionDoctor <small>~ the laboratory, after midnight</small></div>
+    <div class="right"><div class="seg"><span>CONTAIN</span><span class="on">MAD SCI</span><span>PRO</span></div><span class="who">demo@questiondoctor.example · sign out</span></div>
+  </div>
+  <div class="wire"></div>
+</header>
+
+<main class="page">
+  <section class="card">
+    <!-- entry screen -->
+    <div id="entry">
+      <h2>Feed me a question!</h2>
+      <p class="lede">Place your specimen on the slab. I shall dissect it, stitch it back together and bring it to life.</p>
+      <div class="tubes"><div class="tube done" style="--fill:100%;--c:var(--lime)"><i></i>1 · The question</div><div class="pipe"></div><div class="tube cur" style="--fill:45%;--c:var(--cyan)"><i></i>2 · The answers</div></div>
+      <label class="l">The question, exactly as the poor candidates will see it</label>
+      <textarea class="t" id="stem"></textarea>
+      <label class="l">How many correct answers lurk inside?</label>
+      <div class="seg2"><button class="on">◉ Single answer<small>one correct answer</small></button><button>○ Multiple answer<small>two or three correct answers</small></button></div>
+      <label class="l">The answers · tick the one that is correct</label>
+      <div id="vials"></div>
+      <div class="extras">+ Extra ingredients for this question <span>optional · learning objective, reference notes</span></div>
+      <div class="foot"><button class="btn">◂ Back</button><button class="btn go">⚡ Throw the switch!</button></div>
+    </div>
+
+    <!-- results screen -->
+    <div id="results" class="hidden"></div>
+  </section>
+
+  <aside>
+    <div class="card journal">
+      <div class="tape"></div>
+      <h3>Experiment journal</h3>
+      <p>Set once. Every specimen tonight is tested against it.</p>
+      <div class="rack" id="rack"></div>
+      <label class="l">Exam</label>
+      <select class="t"><option>AIF-C01 · AWS Certified AI Practitioner</option></select>
+      <label class="l">Target level</label>
+      <select class="t"><option>Foundational</option></select>
+      <div class="stats" id="stats"></div>
+    </div>
+  </aside>
+</main>
+
+<script src="live-inspection.js"></script>
+<script src="live-narration.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // first sentence, but skip a bare exclamation like "Behold!" so the preview says something useful
+  const firstSentence = (t) => { const s = String(t).match(/[^.!?]+[.!?]+(\s|$)/g) || [String(t)]; return (s[0].length < 40 && s[1] ? s[0] + s[1] : s[0]).trim(); };
+  const COL = ["var(--lime)", "var(--cyan)", "var(--magenta)", "var(--orange)", "var(--violet)", "var(--yellow)", "var(--teal)"];
+  const DIM = {
+    FACTUAL_CORRECTNESS: ["Experiment I · Truth serum", COL[0]], CLARITY_AND_AMBIGUITY: ["Experiment II · Clarity tonic", COL[1]],
+    ANSWER_AND_DISTRACTOR_QUALITY: ["Experiment III · Decoy brew", COL[2]], DIFFICULTY_APPROPRIATENESS: ["Experiment IV · Difficulty elixir", COL[3]],
+    EXAM_STYLE_ALIGNMENT: ["Experiment V · Style potion", COL[4]], LEARNING_OBJECTIVE_ALIGNMENT: ["Experiment VI · Objective draught", COL[5]],
+    REFERENCE_MATERIAL_SUPPORT: ["Experiment VII · Evidence extract", COL[6]],
+  };
+  const TONE = { PASS: "ok", APPROPRIATE: "ok", CONCERNS: "warn", TOO_EASY: "warn", TOO_DIFFICULT: "warn", FAIL: "bad", INSUFFICIENT_BASIS: "unk" };
+  const WORD = { ok: "STABLE", warn: "UNSTABLE", bad: "ABOMINATION", unk: "INCONCLUSIVE" };
+  const badge = (v) => `<span class="b ${TONE[v]}">${WORD[TONE[v]]} · ${v}</span>`;
+  let showOriginal = false, tab = "ov";
+  const nar = (k, t) => (!showOriginal && window.NARRATION?.mad?.[k]) || t;
+
+  // a flask: colour = experiment, level/bubbles/smoke = verdict state
+  let fid = 0;
+  function flask(color, tone, w = 62, h = 84) {
+    const id = "f" + fid++;
+    const level = { ok: 30, warn: 40, bad: 22, unk: 56 }[tone] ?? 40;
+    const bubbles = tone === "unk" ? "" : [18, 30, 42].map((x, i) => `<circle class="bubble" cx="${x}" cy="76" r="${2 + i % 2}" fill="#fff" opacity=".8" style="animation-delay:${i * .6}s" />`).join("");
+    const smoke = tone === "bad" ? [24, 32, 40].map((x, i) => `<circle class="smoke" cx="${x}" cy="6" r="9" fill="#ff5d7a" style="animation-delay:${i * .7}s" />`).join("") : "";
+    return `<svg viewBox="0 0 62 84" width="${w}" height="${h}" class="${tone === "bad" ? "boil" : ""}"><defs><clipPath id="${id}"><path d="M24 4h14v24l20 42a8 8 0 0 1-7 12H11a8 8 0 0 1-7-12l20-42z"/></clipPath></defs>
+      <g clip-path="url(#${id})"><rect x="0" y="0" width="62" height="84" fill="rgba(255,255,255,.05)"/><rect x="0" y="${level}" width="62" height="84" fill="${color}" opacity=".85"/>${bubbles}</g>
+      <path d="M24 4h14v24l20 42a8 8 0 0 1-7 12H11a8 8 0 0 1-7-12l20-42z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><rect x="21" y="0" width="20" height="6" rx="2" fill="#7a5a3a"/>${smoke}</svg>`;
+  }
+  $("shelf").innerHTML = COL.concat(COL).map((c, i) => flask(c, i % 3 ? "ok" : "warn", 54, 90)).join("");
+  $("rack").innerHTML = COL.slice(0, 5).map((c) => flask(c, "ok", 38, 64)).join("");
+
+  // entry screen, filled with the live example question
+  const o = window.LIVE.report.original;
+  $("stem").value = o.stem;
+  $("vials").innerHTML = o.options.map((x, i) => `<div class="vial ${x.isCorrect ? "key" : ""}" style="--c:${COL[i]}"><div class="v">${x.id.toUpperCase()}</div><input value="${esc(x.text)}" /><span class="mark"><i></i>${x.isCorrect ? "CORRECT" : "CORRECT?"}</span></div>`).join("");
+  $("stats").innerHTML = `<div class="stat">Question <b>✓ written</b></div><div class="stat">Format <b>single answer</b></div><div class="stat">Answers <b>4 of 4</b></div><div class="stat">Marked correct <b>1</b></div><div class="stat">Exam <b>AIF-C01</b></div>`;
+
+  function renderResults() {
+    const r = window.LIVE.report, before = r.review.assessments, rv = r.proposal?.revalidation, after = rv?.review?.assessments || [], p = r.proposal?.question;
+    const afterOf = (d) => after.find((a) => a.dimension === d);
+    const keyOf = (q) => q.options.filter((x) => x.isCorrect).map((x) => x.id.toUpperCase()).join(", ");
+    const keyText = (q) => q.options.filter((x) => x.isCorrect).map((x) => x.text).join(" / ");
+    const changes = r.changes?.length ? r.changes : r.proposal?.diff?.changes || [];
+    const cites = r.proposal?.citations || [], unresolved = r.unresolvedFindings || [];
+    const clear = after.filter((a) => TONE[a.verdict] === "ok").length;
+    const WORDV = { REPAIRED: "It's alive!", UNRESOLVED: "The experiment failed", REVIEW_ONLY: "Merely observed" };
+
+    const flasks = before.map((a) => { const [name, c] = DIM[a.dimension]; const af = afterOf(a.dimension); return `
+      <button class="flask ${TONE[a.verdict] === "bad" ? "bad-tile" : ""}" style="--c:${c}" data-dim="${a.dimension}">${flask(c, TONE[a.verdict])}
+        <div><h4>${name}</h4>${badge(a.verdict)}${af && af.verdict !== a.verdict ? `<div class="aft">after the transplant ${badge(af.verdict)}</div>` : ""}<p>${esc(firstSentence(nar("review." + a.dimension, a.explanation)))}</p></div></button>`; }).join("");
+
+    const acc = before.map((a) => { const [name, c] = DIM[a.dimension]; const af = afterOf(a.dimension); const ex = nar("review." + a.dimension, a.explanation); return `
+      <details class="acc" style="--c:${c}" id="acc-${a.dimension}"><summary><h4>${name}</h4>${badge(a.verdict)}<span class="first">${esc(firstSentence(ex))} <a>read more</a></span></summary>
+        <div class="body"><div class="basis">${a.evidenceBasis} · model judgment${a.confidence != null ? ` · confidence ${Math.round(a.confidence * 100)}%` : ""}</div>${esc(ex)}
+          ${a.suggestions?.length ? `<ul>${a.suggestions.map((s, i) => `<li>${esc(nar(`review.${a.dimension}.s${i}`, s.message))}</li>`).join("")}</ul>` : ""}
+          ${af ? `<div class="after">After the transplant: ${badge(af.verdict)} ${esc(nar("reval." + a.dimension, af.explanation))}</div>` : ""}</div></details>`; }).join("");
+
+    const li = (q, other, isProp) => q.options.map((x) => { const y = other.options.find((z) => z.id === x.id); const chg = isProp && y && (y.isCorrect !== x.isCorrect || y.text !== x.text || (y.explanation || "") !== (x.explanation || ""));
+      return `<li class="${x.isCorrect ? "key" : ""} ${chg ? "chg" : ""}"><b>${x.id.toUpperCase()}</b> ${esc(x.text)}${x.isCorrect ? ' <span class="b ok">KEY</span>' : ""}${x.explanation ? `<span class="ex">${esc(x.explanation)}</span>` : ""}</li>`; }).join("");
+
+    $("results").innerHTML = `
+      <div class="hero"><div class="word">${WORDV[r.verdict]}</div>
+        <div class="facts"><span class="chip">Backend verdict <code>${r.verdict}</code></span><span class="chip">Answer key ${keyOf(o)} → ${keyOf(p)}</span><span class="chip">Attempts ${r.attempts}</span><span class="chip">Re-check ${clear}/${after.length} stable</span><span class="chip">Cited ${cites.length} note</span></div>
+        <div class="note">The verdict is computed by the backend from the tool results. The doctor only announces it.</div>
+        <svg class="coil" viewBox="0 0 160 200"><rect x="66" y="60" width="28" height="130" fill="#5b3f2a"/><g stroke="#c88a4a" stroke-width="4">${Array.from({ length: 12 }, (_, i) => `<line x1="62" x2="98" y1="${70 + i * 10}" y2="${74 + i * 10}"/>`).join("")}</g><circle cx="80" cy="44" r="26" fill="#9a9aa8"/><path d="M80 18 L60 0 M80 18 L110 2 M100 40 L150 20" stroke="#e9dcff" stroke-width="3" style="filter:drop-shadow(0 0 6px #e9dcff)"/></svg></div>
+      <div class="swap"><div class="k from"><small>The original key</small><b>${keyOf(o)}</b>${esc(keyText(o))}</div><div class="arrow">⚡</div><div class="k to"><small>The corrected key</small><b>${keyOf(p)}</b>${esc(keyText(p))}</div></div>
+      <div class="narbar"><span>✦ ${showOriginal ? "Original wording from the reviewer" : "Feedback narrated by AI in the Mad Scientist voice"}</span><small>Only the feedback is rewritten. Verdicts, ids, your question and the corrected question are never changed.</small><a id="tog">${showOriginal ? "show the doctor's voice" : "show original wording"}</a></div>
+      <div class="tabs"><button data-p="ov">Experiments<em>${before.length}</em></button><button data-p="fi">Lab findings<em>${before.length}</em></button><button data-p="cm">The transplant<em>${changes.length}</em></button><button data-p="ev">Lab notes<em>${cites.length + unresolved.length}</em></button></div>
+      <div class="pane" data-pane="ov"><div class="flasks">${flasks}</div></div>
+      <div class="pane" data-pane="fi">${acc}</div>
+      <div class="pane" data-pane="cm"><div class="cmp"><div class="q"><h4>Before the transplant · your original, kept as it was</h4><p>${esc(o.stem)}</p><ol>${li(o, p, false)}</ol></div><div class="q"><h4>After the transplant · the corrected question</h4><p>${esc(p.stem)}</p><ol>${li(p, o, true)}</ol></div></div>
+        <ul class="chg-list">${changes.map((c, i) => `<li><code>${esc(c.target)}</code> — ${esc(nar(`change.${i}.what`, c.what))}${c.why ? ` <span style="color:#9a87b8">· ${esc(nar(`change.${i}.why`, c.why))}</span>` : ""}</li>`).join("")}</ul></div>
+      <div class="pane ev" data-pane="ev"><h4>Notes the doctor actually consulted</h4>${cites.map((c, i) => `<div class="item"><code>${esc(c.chunkId)}</code> — ${esc(nar(`citation.${i}`, c.supports))}</div>`).join("") || '<div class="item">None.</div>'}
+        <h4>Still twitching (unresolved)</h4>${unresolved.map((f, i) => `<div class="item">${esc(nar(`unresolved.${i}`, f.finding))}</div>`).join("") || '<div class="item">None.</div>'}</div>
+      <div class="resfoot"><button class="btn">Copy corrected question</button><button class="btn go">⚗ Next specimen</button></div>`;
+    const show = (k) => { tab = k; document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.p === k)); document.querySelectorAll(".pane").forEach((x) => x.classList.toggle("on", x.dataset.pane === k)); };
+    document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => show(b.dataset.p)));
+    document.querySelectorAll(".flask").forEach((f) => (f.onclick = () => { show("fi"); const a = $("acc-" + f.dataset.dim); a.open = true; a.scrollIntoView({ behavior: "smooth" }); }));
+    $("tog").onclick = () => { showOriginal = !showOriginal; renderResults(); };
+    show(tab);
+    window.__show = show;
+  }
+  window.__screen = (s) => { $("entry").classList.toggle("hidden", s !== "entry"); $("results").classList.toggle("hidden", s !== "results"); if (s === "results") renderResults(); };
+  __screen(location.hash === "#results" ? "results" : "entry");
+</script>
+</body>
+</html>

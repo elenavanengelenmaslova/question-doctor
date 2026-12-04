@@ -1,0 +1,1068 @@
+/*
+ * The entry's skins (Req 6.1; entry/skins.ts decides what differs, this file how it looks):
+ * the stepper, the format choice, the answer rows and the "+ Extra for this question" block.
+ *
+ * Structure first (every theme, from the tokens), then one section per theme. Scoped to `.app`
+ * like styles/app.css, so the Gate is untouched. Phone breakpoint 760px, as in the prototypes.
+ *
+ * DOM (Stepper.tsx, EntryForm.tsx, AnswerRow.tsx, Extras.tsx):
+ *   .stepper > ol > li.step-{done|current|todo} > .step-mark + .step-text + .step-line
+ *            > .step-compact (Containment phones) > span + .step-bar > i
+ *   .format-choices > label.format-choice(.is-on) > input.format-input + .format-name + small
+ *   .answer-row(.is-key)(.is-open) > .answer-letter | .answer-text | label.answer-mark
+ *       (> input.mark-input + i.mark-box + .mark-word) | .answer-remove | .answer-errors | .answer-exp
+ *   details.extras > summary + .extras-body > .extra-card (> fieldset.note …)
+ */
+
+/* ── Structure (all themes) ─────────────────────────────── */
+.app .entry-step[hidden] {
+  display: none !important;
+}
+.app .entry-label {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.app .entry-hint {
+  color: var(--text-hint);
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+/* stepper */
+.app .stepper {
+  margin-bottom: 24px;
+}
+.app .stepper ol {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.app .stepper li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.app .stepper li:not(:last-child) {
+  flex: 1;
+}
+.app .step-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.app .step-text b {
+  font-weight: inherit;
+}
+.app .step-text small {
+  display: block;
+  font-weight: 400;
+}
+.app .step-line {
+  flex: 1;
+  min-width: 16px;
+}
+.app .step-compact {
+  display: none;
+}
+
+/* the format choice: two radios drawn as one segmented control */
+.app fieldset.format,
+.app fieldset.answers {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.app .format-choices {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  margin-bottom: 24px;
+}
+.app .format-choice {
+  position: relative;
+  margin: 0;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+.app .format-choice small {
+  display: block;
+  font-weight: 400;
+  margin-top: 2px;
+}
+/* the native radio sits over the drawn choice: click, Space and the arrow keys stay native */
+.app .format-input,
+.app .mark-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  /* above the drawn box even when a skin positions it (Mad Scientist and Professional ticks) */
+  z-index: 1;
+}
+.app .format-choice:has(.format-input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* answer rows */
+.app .answer-list {
+  display: grid;
+  gap: 10px;
+}
+.app .answer-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+.app .answer-row .answer-letter {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  text-align: center;
+}
+.app .answer-row .answer-letter:hover:not(:disabled) {
+  transform: none;
+}
+.app .answer-text input[type="text"] {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 4px;
+}
+.app .answer-mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+}
+.app .mark-box {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--text-hint);
+}
+.app .mark-radio {
+  border-radius: 50%;
+}
+.app .mark-check {
+  border-radius: 4px;
+}
+.app .mark-input:focus-visible + .mark-box {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.app .answer-row .answer-remove {
+  border: none;
+  background: none;
+  padding: 4px 8px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text-hint);
+}
+.app .answer-row .answer-remove:hover:not(:disabled) {
+  transform: none;
+  color: var(--bad);
+}
+.app .answer-errors,
+.app .answer-exp {
+  grid-column: 2 / -1;
+}
+.app .answer-errors:empty {
+  display: none;
+}
+.app .answer-errors .field-error,
+.app .answer-exp .field-error {
+  margin: 0 0 4px;
+}
+.app .answer-exp input[type="text"] {
+  font-size: 14px;
+  padding: 9px 10px;
+  margin: 2px 0 6px;
+}
+.app .answer-exp[hidden] {
+  display: none;
+}
+.app .rowtools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 12px 0 26px;
+}
+.app .rowtools .entry-hint {
+  margin: 0;
+}
+.app .linkbtn {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--link);
+}
+.app .linkbtn:hover:not(:disabled) {
+  transform: none;
+  text-decoration: underline;
+}
+
+/* extras */
+.app .extras {
+  margin: 6px 0 24px;
+}
+.app .extras > summary {
+  padding: 14px 16px;
+  list-style: none;
+}
+.app .extras > summary::-webkit-details-marker {
+  display: none;
+}
+.app .extras-hint {
+  font-weight: 400;
+  margin-left: 6px;
+}
+.app .extras-body {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+}
+.app .extra-card {
+  padding: 16px 18px;
+}
+.app .extra-card .extra-title {
+  margin: 0 0 4px;
+}
+.app .extra-hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-hint);
+}
+.app .extra-count {
+  font-weight: 400;
+}
+.app fieldset.note {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.app .note-ids {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+.app .note textarea {
+  min-height: 80px;
+}
+.app .note-remove {
+  justify-self: start;
+}
+
+/* footer: Back on the left, Next / Submit on the right */
+.app .entry-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .app .format-choices {
+    width: 100%;
+  }
+  .app .format-choice {
+    flex: 1;
+  }
+  .app .answer-row {
+    grid-template-columns: 26px minmax(0, 1fr) auto auto;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .app .note-ids {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Containment Lab (containment-flow.html) ─────────────
+ * Hint text uses --text-hint (#8b958a, 5.7:1 on the panel), not the prototype's #6c7766 (3.8:1);
+ * the tick's box border is the same colour (non-text 3:1 met). */
+[data-theme="containment"] .app .entry-label {
+  font: 600 12px var(--font-label);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--label);
+}
+[data-theme="containment"] .app .stepper {
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  font: 700 13px var(--font-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-hint);
+}
+[data-theme="containment"] .app .step-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #3a443a;
+}
+[data-theme="containment"] .app .step-done {
+  color: var(--label);
+}
+[data-theme="containment"] .app .step-done .step-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+[data-theme="containment"] .app .step-current {
+  color: var(--text);
+}
+[data-theme="containment"] .app .step-current .step-mark {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+[data-theme="containment"] .app .step-line {
+  border-top: 2px dashed #3a443a;
+}
+[data-theme="containment"] .app .step-done .step-line {
+  border-color: var(--accent);
+}
+[data-theme="containment"] .app .step-bar {
+  display: block;
+  height: 4px;
+  margin-top: 8px;
+  background: var(--border);
+}
+[data-theme="containment"] .app .step-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+[data-theme="containment"] .app .format-choices {
+  border: 1px solid #3a443a;
+}
+[data-theme="containment"] .app .format-choice {
+  font: 700 14px var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+[data-theme="containment"] .app .format-choice small {
+  color: var(--text-hint);
+}
+[data-theme="containment"] .app .format-choice.is-on {
+  background: #22301c;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+/* The hint colour reaches only 4.49:1 on the selected (lighter) choice; AA needs 4.5:1. */
+[data-theme="containment"] .app .format-choice.is-on small {
+  color: var(--text-soft);
+}
+[data-theme="containment"] .app .format-name {
+  text-transform: uppercase;
+}
+
+[data-theme="containment"] .app .answer-row {
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+}
+[data-theme="containment"] .app .answer-row.is-key {
+  background: #17230f;
+  border-color: var(--accent);
+}
+[data-theme="containment"] .app .answer-letter {
+  font: 700 16px var(--font-mono);
+  color: var(--accent-2);
+}
+[data-theme="containment"] .app .answer-text input[type="text"] {
+  color: var(--text);
+}
+[data-theme="containment"] .app .answer-mark {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-hint);
+}
+[data-theme="containment"] .app .answer-row.is-key .answer-mark {
+  color: var(--accent);
+}
+[data-theme="containment"] .app .answer-row.is-key .mark-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+[data-theme="containment"] .app .answer-exp input[type="text"] {
+  background: var(--bg-field);
+  border-color: var(--border);
+}
+[data-theme="containment"] .app .linkbtn {
+  font: 700 14px var(--font-mono);
+  letter-spacing: 0;
+  color: var(--accent);
+}
+
+[data-theme="containment"] .app .extras {
+  border: 1px dashed #3a443a;
+  background: var(--bg-inset);
+}
+[data-theme="containment"] .app .extras > summary {
+  font: 700 14px var(--font-mono);
+  color: var(--accent);
+}
+[data-theme="containment"] .app .extras[open] > summary {
+  border-bottom: 1px dashed #3a443a;
+}
+[data-theme="containment"] .app .extras-hint {
+  color: var(--text-hint);
+}
+[data-theme="containment"] .app .extra-card {
+  border: 1px dashed #3a443a;
+  background: var(--bg-inset);
+}
+[data-theme="containment"] .app .extra-card .extra-title {
+  font: 700 15px var(--font-head);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+[data-theme="containment"] .app fieldset.note {
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+/* the arrows ("◂ BACK", "NEXT: ANSWERS ▸") are in the lexicon words: no CSS arrows here */
+[data-theme="containment"] .app .entry-footer button {
+  padding: 13px 18px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  /* "STEP 1 OF 2 · QUESTION" and a bar instead of the dots (SKINS.containment.compactStepper) */
+  /* visually hidden, not display:none: the list (aria-current, "Step n of 2") stays read out */
+  [data-theme="containment"] .app .stepper ol {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  [data-theme="containment"] .app .step-compact {
+    display: block;
+  }
+  [data-theme="containment"] .app .mark-word {
+    display: none;
+  }
+  /* the footer is a fixed bar on phones, as in the prototype */
+  /* room for the fixed bar under the last thing on the page (the page footer), not the entry */
+  [data-theme="containment"] .app:has(.entry-footer) > .app-footer {
+    padding-bottom: 96px;
+  }
+  [data-theme="containment"] .app .entry-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    margin: 0;
+    padding: 12px;
+    background: var(--topbar-bg);
+    border-top: 1px solid var(--border);
+  }
+  /* Back keeps its own width and the primary takes the rest, so "BEGIN CONTAINMENT ☢" stays on
+     one line at 390 px (two at most on narrower phones) at a readable 15px */
+  [data-theme="containment"] .app .entry-footer button {
+    flex: 1 1 auto;
+    padding: 12px 14px;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+  }
+  [data-theme="containment"] .app .entry-footer .button-back {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+/* ── Mad Scientist (mad-scientist-flow.html) ─────────────
+ * Contrast (WCAG AA, sRGB formula; card #241434, vial row #12091c, key row #1c1a1e):
+ *  step labels #a996c4 6.4:1 / current #f4ecff 14.9:1 on the card · labels #d7c9ee 11.0:1
+ *  hints #9d8abd 5.6:1 on the card, 6.3:1 on a row (prototype #8571a3 was 4.0:1 / 4.5:1)
+ *  vial letters #12091c on lime 15.5:1, cyan 12.9:1, magenta 6.3:1, orange 9.2:1, violet 6.4:1,
+ *  yellow 14.9:1, teal 15.0:1 · "TRUE?" and ✕ #9d8abd 6.3:1 on a row · "TRUE" lime 13.8:1 on a
+ *  key row · tick ✓ #12091c on lime 15.5:1 · answer text #f4ecff 16.9:1 on a row
+ *  format: name #a996c4 7.3:1, hint #b9a9d6 9.0:1 (7.6:1 when chosen; prototype #8571a3 4.5:1),
+ *  chosen name white 16.5:1
+ *  non-text: row, tick box and format border #7a5fa3 3.7:1 on a row (prototype #3f2a58 1.6:1);
+ *  tube outline #7a5fa3 3.3:1 on the card (prototype #6d5294 2.7:1); key row border lime and
+ *  chosen format border cyan > 11:1; focus ring cyan #29e7ff 12.9:1 on a row, 11.4:1 on the card
+ * The tick glows and pulses; under reduced motion it keeps the glow and stops pulsing. */
+[data-theme="mad"] .app .entry-hint {
+  font-size: 13px;
+  margin: -2px 0 12px;
+}
+
+/* the stepper: two test tubes that fill by state, joined by a pipe */
+[data-theme="mad"] .app .stepper {
+  margin-bottom: 18px;
+  font: 15px var(--font-type);
+  color: var(--text-muted);
+}
+[data-theme="mad"] .app .stepper ol {
+  gap: 18px;
+}
+[data-theme="mad"] .app .stepper li:nth-child(1) {
+  --c: var(--lime);
+}
+[data-theme="mad"] .app .stepper li:nth-child(2) {
+  --c: var(--cyan);
+}
+[data-theme="mad"] .app .step-mark {
+  position: relative;
+  overflow: hidden;
+  width: 16px;
+  height: 40px;
+  border: 2px solid var(--border-field);
+  border-top: none;
+  border-radius: 0 0 9px 9px;
+}
+[data-theme="mad"] .app .step-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: var(--c);
+  box-shadow: 0 0 10px var(--c);
+  transition: height 0.6s;
+}
+[data-theme="mad"] .app .step-current .step-mark::after {
+  height: 45%;
+}
+[data-theme="mad"] .app .step-done .step-mark::after {
+  height: 100%;
+}
+[data-theme="mad"] .app .step-current {
+  color: var(--text);
+}
+[data-theme="mad"] .app .step-line {
+  height: 3px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #4a3166 0 10px, transparent 10px 16px);
+}
+[data-theme="mad"] .app .step-done .step-line {
+  background: repeating-linear-gradient(90deg, var(--lime) 0 10px, transparent 10px 16px);
+}
+
+/* the format choice: two flasks; the chosen one fills cyan */
+[data-theme="mad"] .app .format-choices {
+  gap: 10px;
+  margin-bottom: 22px;
+}
+[data-theme="mad"] .app .format-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  border: 1px solid var(--border-field);
+  border-radius: 14px;
+  background: var(--bg-field);
+  font: 700 15px var(--font-body);
+  color: var(--text-muted);
+}
+[data-theme="mad"] .app .format-choice .format-name {
+  display: contents;
+}
+[data-theme="mad"] .app .format-dot {
+  grid-row: span 2;
+  width: 22px;
+  height: 30px;
+  font-size: 0;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 30'><path d='M8 2h6v8l6 13a3 3 0 0 1-3 5H5a3 3 0 0 1-3-5l6-13z' fill='none' stroke='%23a996c4' stroke-width='2'/></svg>")
+    center / contain no-repeat;
+}
+[data-theme="mad"] .app .format-choice.is-on .format-dot {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 30'><path d='M8 2h6v8l6 13a3 3 0 0 1-3 5H5a3 3 0 0 1-3-5l6-13z' fill='%2329e7ff' stroke='%2329e7ff' stroke-width='2'/><circle cx='9' cy='22' r='1.5' fill='%23fff'/><circle cx='13' cy='19' r='1' fill='%23fff'/></svg>");
+  filter: drop-shadow(0 0 6px rgba(41, 231, 255, 0.7));
+}
+[data-theme="mad"] .app .format-choice small {
+  grid-column: 2;
+  font: 400 12px var(--font-body);
+  color: var(--unknown);
+}
+[data-theme="mad"] .app .format-choice.is-on {
+  color: #fff;
+  border-color: var(--cyan);
+  background: rgba(41, 231, 255, 0.1);
+  box-shadow: 0 0 18px rgba(41, 231, 255, 0.25);
+}
+[data-theme="mad"] .app .format-choice:has(.format-input:focus-visible) {
+  outline-offset: 2px;
+}
+
+/* the answers: each letter is a vial in its own experiment colour, cycling by row */
+[data-theme="mad"] .app .answer-list {
+  gap: 10px;
+}
+[data-theme="mad"] .app .answer-row {
+  --c: var(--lime);
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding: 8px 10px 8px 8px;
+  background: var(--bg-field);
+  border: 1px solid var(--border-field);
+  border-radius: 14px;
+}
+[data-theme="mad"] .app .answer-row:nth-child(7n + 2) {
+  --c: var(--cyan);
+}
+[data-theme="mad"] .app .answer-row:nth-child(7n + 3) {
+  --c: var(--magenta);
+}
+[data-theme="mad"] .app .answer-row:nth-child(7n + 4) {
+  --c: var(--orange);
+}
+[data-theme="mad"] .app .answer-row:nth-child(7n + 5) {
+  --c: var(--violet);
+}
+[data-theme="mad"] .app .answer-row:nth-child(7n + 6) {
+  --c: var(--yellow);
+}
+[data-theme="mad"] .app .answer-row:nth-child(7n + 7) {
+  --c: var(--teal);
+}
+[data-theme="mad"] .app .answer-row.is-key {
+  border-color: var(--lime);
+  background: rgba(157, 255, 58, 0.07);
+}
+[data-theme="mad"] .app .answer-row .answer-letter {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  font: 900 18px var(--font-body);
+  color: var(--bg-field);
+  background: var(--c);
+  box-shadow: 0 0 14px var(--c);
+}
+[data-theme="mad"] .app .answer-row .answer-letter:focus-visible {
+  outline-offset: 3px;
+}
+[data-theme="mad"] .app .answer-text input[type="text"] {
+  font: 16px var(--font-body);
+  color: var(--text);
+}
+[data-theme="mad"] .app .answer-mark {
+  font: 700 12px var(--font-body);
+  letter-spacing: 1px;
+  color: var(--text-hint);
+}
+[data-theme="mad"] .app .mark-box {
+  position: relative;
+  border-color: var(--border-field);
+}
+[data-theme="mad"] .app .mark-check {
+  border-radius: 6px;
+}
+[data-theme="mad"] .app .answer-row.is-key .answer-mark {
+  color: var(--lime);
+}
+[data-theme="mad"] .app .answer-row.is-key .mark-box {
+  background: var(--lime);
+  border-color: var(--lime);
+  box-shadow: 0 0 12px var(--lime);
+  animation: qd-vial-glow 1.8s ease-in-out infinite;
+}
+[data-theme="mad"] .app .answer-row.is-key .mark-box::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 900 14px/1 var(--font-body);
+  color: var(--bg-field);
+}
+@keyframes qd-vial-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 8px var(--lime);
+  }
+  50% {
+    box-shadow: 0 0 18px var(--lime);
+  }
+}
+[data-theme="mad"] .app .answer-row .answer-remove {
+  font: 400 18px var(--font-body);
+  padding: 4px 6px;
+  color: var(--text-hint);
+}
+[data-theme="mad"] .app .answer-exp input[type="text"] {
+  background: #0d0614;
+  border-color: var(--border-field);
+  border-radius: 10px;
+  font: 14px var(--font-body);
+}
+[data-theme="mad"] .app .linkbtn {
+  font: 700 14px var(--font-body);
+  color: var(--link);
+}
+[data-theme="mad"] .app .rowtools {
+  margin: 8px 0 18px;
+}
+
+/* extras: a dashed tray with an ingredient card per part */
+[data-theme="mad"] .app .extras {
+  margin: 4px 0 22px;
+  border: 1px dashed #5a3d7c;
+  border-radius: 14px;
+}
+[data-theme="mad"] .app .extras > summary {
+  font: 15px var(--font-type);
+  color: var(--cyan);
+}
+[data-theme="mad"] .app .extras-hint {
+  margin-left: 8px;
+  font: 13px var(--font-body);
+  color: var(--text-hint);
+}
+[data-theme="mad"] .app .extras-body {
+  gap: 10px;
+  padding: 0 16px 16px;
+}
+[data-theme="mad"] .app .extra-card {
+  padding: 14px;
+  border: 1px solid #3f2a58;
+  border-radius: 12px;
+  background: var(--bg-field);
+}
+[data-theme="mad"] .app .extra-card .extra-title {
+  font: 900 15px var(--font-body);
+  color: var(--text);
+}
+[data-theme="mad"] .app .extra-hint {
+  margin: 0 0 10px;
+}
+[data-theme="mad"] .app fieldset.note {
+  background: #0d0614;
+}
+[data-theme="mad"] .app fieldset.note label {
+  font-size: 13px;
+}
+
+/* the footer: an outlined pill and the charged lime-to-cyan tube */
+[data-theme="mad"] .app .entry-footer .button-back {
+  border-color: #7a5fa3;
+  padding: 13px 22px;
+}
+
+@media (max-width: 760px) {
+  /* only the current step's name next to the tubes; the other one stays read out */
+  [data-theme="mad"] .app .stepper li:not(.step-current) .step-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  [data-theme="mad"] .app .answer-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+  [data-theme="mad"] .app .answer-row .answer-letter {
+    width: 40px;
+    height: 40px;
+  }
+  [data-theme="mad"] .app .mark-word {
+    display: none;
+  }
+  [data-theme="mad"] .app:has(.entry-footer) > .app-footer {
+    padding-bottom: 96px;
+  }
+  [data-theme="mad"] .app .entry-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    margin: 0;
+    padding: 12px;
+    background: #1d1029;
+    border-top: 1px solid var(--border);
+  }
+  [data-theme="mad"] .app .entry-footer button {
+    flex: 1;
+    white-space: nowrap;
+    padding: 13px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="mad"] .app .answer-row.is-key .mark-box {
+    animation: none;
+  }
+  [data-theme="mad"] .app .step-mark::after {
+    transition: none;
+  }
+}
+
+/* ── Professional (pro-mockup.html) ──────────────────────
+ * Contrast (WCAG AA, sRGB formula; white card, key row #e7f5ff):
+ *  step names #212529 15.4:1 · descriptions and hints #697077 5.0:1 (prototype #868e96 3.3:1)
+ *  todo step number #697077 5.0:1 · current number #1971c2 5.0:1 · done ✓ white on #1971c2 5.0:1
+ *  row letter and ✕ #697077 5.0:1 on white, 4.5:1 on a key row #e7f5ff
+ *  format: name #495057 7.4:1 on the segment #f1f3f5, hint #697077 4.5:1 on it, 5.0:1 when
+ *  chosen (white) · format dot #1971c2 5.0:1 chosen; the chosen side is marked by the dot, since
+ *  the white chip on #f1f3f5 alone is 1.1:1
+ *  non-text: row border and radio/checkbox #868e96 3.3:1 on white (prototype #dee2e6 / #adb5bd
+ *  were 1.3:1 / 2.1:1); key row border and ticked box #1971c2 5.0:1 on white, 4.5:1 on a key
+ *  row; focus ring #1971c2 5.0:1 on white
+ * No themed words: the tick has no word (SKINS.pro.markWord) and the steps keep the plain names. */
+[data-theme="pro"] .app .entry-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+[data-theme="pro"] .app .entry-hint {
+  font-size: 12px;
+  margin: -4px 0 6px;
+}
+[data-theme="pro"] .app .entry textarea {
+  margin-bottom: 18px;
+}
+
+/* the stepper: numbered circles, the description under each name, a line between */
+[data-theme="pro"] .app .stepper ol {
+  gap: 14px;
+  font-size: 14px;
+}
+[data-theme="pro"] .app .step-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: #ffffff;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+[data-theme="pro"] .app .step-current .step-mark {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+[data-theme="pro"] .app .step-done .step-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+[data-theme="pro"] .app .step-text b {
+  font-weight: 600;
+}
+[data-theme="pro"] .app .step-text small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+[data-theme="pro"] .app .step-line {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border);
+}
+[data-theme="pro"] .app .step-done .step-line {
+  background: var(--accent);
+}
+
+/* the format choice: a segmented control; the dot marks the chosen side */
+[data-theme="pro"] .app .format-choices {
+  margin-bottom: 20px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--gray1);
+}
+[data-theme="pro"] .app .format-choice {
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+[data-theme="pro"] .app .format-choice.is-on {
+  background: #ffffff;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+[data-theme="pro"] .app .format-dot {
+  color: var(--text-muted);
+}
+[data-theme="pro"] .app .format-choice.is-on .format-dot {
+  color: var(--accent);
+}
+[data-theme="pro"] .app .format-choice small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+[data-theme="pro"] .app .format-choice:has(.format-input:focus-visible) {
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
+/* the answers: tick first, then the text, the letter after it (SKINS.pro.markFirst) */
+[data-theme="pro"] .app .answer-list {
+  gap: 8px;
+}
+[data-theme="pro"] .app .answer-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding: 6px 12px;
+  background: #ffffff;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius);
+}
+[data-theme="pro"] .app .answer-row.is-key {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+[data-theme="pro"] .app .answer-text input[type="text"] {
+  padding: 6px 4px;
+  font-size: 14px;
+}
+[data-theme="pro"] .app .answer-mark {
+  padding: 0;
+}
+[data-theme="pro"] .app .mark-box {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-field);
+  background: #ffffff;
+}
+[data-theme="pro"] .app .answer-row.is-key .mark-radio {
+  border: 6px solid var(--accent);
+}
+[data-theme="pro"] .app .answer-row.is-key .mark-check {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+[data-theme="pro"] .app .answer-row.is-key .mark-check::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+[data-theme="pro"] .app .mark-input:focus-visible + .mark-box {
+  outline-width: 2px;
+}
+[data-theme="pro"] .app .answer-row .answer-letter,
+[data-theme="pro"] .app .answer-row .answer-remove,
+[data-theme="pro"] .app .linkbtn {
+  min-height: 0;
+  background: none;
+}
+[data-theme="pro"] .app .answer-row .answer-letter {
+  padding: 4px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+[data-theme="pro"] .app .answer-row .answer-remove {
+  padding: 4px 6px;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+[data-theme="pro"] .app .answer-row .answer-letter:hover:not(:disabled),
+[data-theme="pro"] .app .answer-row .answer-remove:hover:not(:disabled),
+[data-theme="pro"] .app .linkbtn:hover:not(:disabled) {
+  background: none;
+}
+[data-theme="pro"] .app .answer-exp input[type="text"] {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+[data-theme="pro"] .app .linkbtn {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+[data-theme="pro"] .app .rowtools {
+  margin: 6px 0 20px;
+}
+
+/* extras: one accordion row, white cards inside */
+[data-theme="pro"] .app .extras {
+  margin: 14px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+[data-theme="pro"] .app .extras > summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+[data-theme="pro"] .app .extras-hint {
+  margin-left: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+[data-theme="pro"] .app .extras-body {
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+[data-theme="pro"] .app .extra-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+[data-theme="pro"] .app .extra-card .extra-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+[data-theme="pro"] .app .extra-hint {
+  font-size: 12px;
+}
+[data-theme="pro"] .app fieldset.note {
+  padding: 12px 14px;
+  background: #ffffff;
+}
+
+/* the footer: Back outlined, the primary filled, both on white */
+[data-theme="pro"] .app .entry-footer {
+  margin-top: 16px;
+}
+[data-theme="pro"] .app .entry-footer .button-back {
+  border-color: var(--border-button);
+  background: #ffffff;
+}
+
+@media (max-width: 760px) {
+  [data-theme="pro"] .app .step-text small {
+    display: none;
+  }
+  [data-theme="pro"] .app .answer-row {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+}

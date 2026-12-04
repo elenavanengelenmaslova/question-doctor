@@ -1,0 +1,1357 @@
+/*
+ * Results (task 4.3): hero, answer-key card, tabs, Overview tiles, Findings accordions, the
+ * corrected question side by side, Evidence. Structure first (theme variables only, so every theme
+ * gets a usable layout), then the Containment Lab skin from containment-flow.html.
+ * Then the Mad Scientist skin (flasks) and the Professional skin, each with its own contrast notes.
+ * Containment contrast (WCAG AA, sRGB): the prototype's #6c7766 hint grey is replaced by
+ * --text-hint (see containment.css). Tab text #8b918a 6.0:1 and count #8b958a 6.3:1 on the page
+ * #0b0e0b · basis #8b958a 6.0:1 on a tile #0f130f · hero note 5.7:1 on #121a10 · badges #b7e07a on
+ * #131a10 11.8 · #e0a03a on #1d180e 7.8 · #ff6e5a on #1f1312 6.6 · #90a4ae on a tile 7.2 ·
+ * key-card labels #8b918a ≥ 5.5 · change code #e0a03a 8.6
+ */
+
+/* ---------- structure (all themes) ---------- */
+.app .results {
+  margin-top: 1rem;
+}
+.app .res-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 26px;
+  align-items: center;
+  border-left: 6px solid var(--ok);
+  background: var(--ok-bg);
+  padding: 22px 26px;
+  margin-bottom: 18px;
+}
+.app .res-hero.verdict-UNRESOLVED {
+  border-left-color: var(--bad);
+  background: var(--bad-bg);
+}
+.app .res-hero.verdict-REVIEW_ONLY {
+  border-left-color: var(--warn);
+  background: var(--warn-bg);
+}
+.app .res-hero.verdict-unknown {
+  border-left-color: var(--unknown);
+  background: var(--unknown-bg);
+}
+.app .res-hero-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.app .res-hero-word {
+  font-weight: 800;
+  font-size: clamp(28px, 4.4vw, 54px);
+  line-height: 1.1;
+  color: var(--ok);
+}
+.app .res-hero.verdict-UNRESOLVED .res-hero-word {
+  color: var(--bad);
+}
+.app .res-hero.verdict-REVIEW_ONLY .res-hero-word {
+  color: var(--warn);
+}
+.app .res-hero.verdict-unknown .res-hero-word {
+  color: var(--unknown);
+}
+.app .res-hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.app .res-hero-facts code {
+  color: var(--text);
+}
+.app .res-hero-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-hint);
+  font-size: 13px;
+}
+
+.app .res-keyswap {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.app .res-key {
+  border: 1px solid;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+.app .res-key small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+}
+.app .res-key b {
+  font-size: 18px;
+  margin-right: 8px;
+}
+.app .res-key-from {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+.app .res-key-from b {
+  color: var(--bad);
+}
+.app .res-key-to {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+.app .res-key-to b {
+  color: var(--ok);
+}
+.app .res-key-arrow {
+  font-size: 28px;
+  color: var(--warn);
+}
+
+.app .res-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+  overflow-x: auto;
+}
+.app .res-tabs [role="tab"] {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
+  padding: 12px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.app .res-tabs [role="tab"][aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.app .res-tabs [role="tab"]:focus-visible,
+.app .res-pane:focus-visible,
+.app .res-tile:focus-visible,
+.app .res-readmore:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.app .res-tab-count {
+  font-style: normal;
+  color: var(--text-hint);
+  margin-left: 2px;
+}
+.app .res-pane[hidden] {
+  display: none;
+}
+
+.app .res-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.app .res-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg-inset);
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.app .res-tile:hover {
+  border-color: var(--border-field);
+}
+/* the flask is drawn only by the Mad Scientist skin */
+.app .res-flask {
+  display: none;
+}
+.app .res-tile-name {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.app .res-tile-verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.app .res-tile-summary {
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.app .res-basis {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text-hint);
+}
+.app .res-tile .res-basis {
+  margin: 0;
+}
+.app .res-tag {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px dashed currentColor;
+  border-radius: 999px;
+  color: var(--unknown);
+}
+
+.app .res-acc {
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  margin-bottom: 10px;
+  padding: 14px 16px;
+}
+.app .res-acc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.app .res-acc-head h3 {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.app .res-acc-first {
+  margin: 8px 0 0;
+  color: var(--text-soft);
+  font-size: 13px;
+}
+.app .res-readmore {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  margin-top: 6px;
+  color: var(--link);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.app .res-acc-body {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.app .res-acc-body h4 {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: var(--label);
+}
+.app .res-acc-body ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--text-soft);
+}
+.app .res-acc-after {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.app .res-proposal-note {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+.app .res-cmp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.app .res-q {
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  padding: 14px 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .res-q h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--label);
+}
+.app .res-q p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.app .res-q ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.app .res-opt {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.app .res-opt.is-key {
+  border-color: var(--ok);
+}
+.app .res-opt.is-changed {
+  outline: 2px dashed var(--warn);
+  outline-offset: 1px;
+}
+.app .res-opt-id {
+  color: var(--accent-2);
+}
+.app .res-opt .key-mark {
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 700;
+}
+.app .res-opt-ex {
+  display: block;
+  color: var(--text-hint);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.app .res-sub {
+  margin: 18px 0 6px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--label);
+}
+.app .res-sub-note {
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+.app .res-headline {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.app .res-headline code {
+  color: var(--accent-2);
+}
+.app .res-chg-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.app .res-chg-list code {
+  color: var(--accent-2);
+}
+.app .res-reval-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.app .res-reval-list li {
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.app .res-reval-name {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.app .res-ev-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.app .res-ev-item {
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.app .res-ev-item code {
+  color: var(--ok);
+}
+
+@media (max-width: 760px) {
+  .app .res-hero {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+  .app .res-keyswap {
+    grid-template-columns: 1fr;
+  }
+  .app .res-key-arrow {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+  .app .res-cmp,
+  .app .res-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Containment Lab skin (containment-flow.html) ---------- */
+[data-theme="containment"] .app .res-hero {
+  background: #121a10;
+}
+[data-theme="containment"] .app .res-hero-word {
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 6px;
+  text-shadow: 0 0 24px rgba(183, 224, 122, 0.35);
+  animation: res-stamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+[data-theme="containment"] .app .res-hero.verdict-UNRESOLVED .res-hero-word {
+  text-shadow: 0 0 24px rgba(255, 110, 90, 0.35);
+}
+[data-theme="containment"] .app .res-hero.verdict-REVIEW_ONLY .res-hero-word {
+  text-shadow: 0 0 24px rgba(224, 160, 58, 0.35);
+}
+@keyframes res-stamp {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+[data-theme="containment"] .app .res-hero-label,
+[data-theme="containment"] .app .res-key small,
+[data-theme="containment"] .app .res-key b,
+[data-theme="containment"] .app .res-tabs [role="tab"],
+[data-theme="containment"] .app .res-tile-name,
+[data-theme="containment"] .app .res-tile-verdicts,
+[data-theme="containment"] .app .res-basis,
+[data-theme="containment"] .app .res-acc-head h3,
+[data-theme="containment"] .app .res-q h3,
+[data-theme="containment"] .app .res-sub,
+[data-theme="containment"] .app .res-opt-id {
+  font-family: ui-monospace, Menlo, monospace;
+}
+[data-theme="containment"] .app .res-basis {
+  font-weight: 600;
+}
+[data-theme="containment"] .app .res-tile,
+[data-theme="containment"] .app .res-acc,
+[data-theme="containment"] .app .res-q,
+[data-theme="containment"] .app .res-ev-item,
+[data-theme="containment"] .app .res-reval-list li {
+  background: #0f130f;
+}
+[data-theme="containment"] .app .res-opt {
+  border-color: #2a332a;
+}
+[data-theme="containment"] .app .res-tile:hover {
+  border-color: #4a564a;
+}
+[data-theme="containment"] .app .badge {
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+/* ---------- Mad Scientist skin (mad-scientist-flow.html) ----------
+ * Flasks: each tile's flask repeats its verdict (calm ok, bubbling warn, smoking bad, dashed empty
+ * for insufficient basis or an unrecognised value); the badge still says it in words. Decorative,
+ * aria-hidden; no bubbling, smoke, alarm or zap under reduced motion.
+ * Contrast (WCAG AA, sRGB, alpha composited; card rgba(36,20,52,.96)…rgba(26,14,38,.96) over
+ * #150b22, tile/accordion/card #150b20):
+ *  tab text #a996c4 6.4:1 · tab count #9d8abd 5.6:1 (card, lighter end) · open tab #170b22 on cyan 12.6:1
+ *  flask labels on the tile: lime 15.3 · cyan 12.7 · magenta 6.2 · orange 9.0 · violet 6.3 ·
+ *  yellow 14.6 · teal 14.7 · unrecognised #b9a9d6 8.8 · summary #cdbfe4 11.1 · basis #9d8abd 6.2
+ *  badges: lime on 8% lime 13.2 · orange on 8% orange 8.1 · #ff5d7a on 10% red 5.7 · #b9a9d6 8.8
+ *  read more cyan 12.7 · option explanation #9d8abd 6.2 · change code magenta 6.0 · teal 14.7
+ *  hero (#1a0e26 + 18% verdict glow, worst point = the glow's peak): label, note and fact codes
+ *  #c2b3dc 6.1:1 (5.1:1 on a fact chip); --text-hint there was 3.9:1 and #a996c4 on a chip 3.7:1,
+ *  so the hero uses the lighter shade · chip text #e6dcf7 7.5:1 · verdict word (large) ≥ 4.9:1
+ */
+[data-theme="mad"] .app .results {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 28px 32px;
+}
+/* each review dimension is its own experiment colour; an unrecognised one stays neutral */
+[data-theme="mad"] .app [data-dimension] {
+  --c: var(--unknown);
+}
+[data-theme="mad"] .app [data-dimension="FACTUAL_CORRECTNESS"] {
+  --c: var(--lime);
+}
+[data-theme="mad"] .app [data-dimension="CLARITY_AND_AMBIGUITY"] {
+  --c: var(--cyan);
+}
+[data-theme="mad"] .app [data-dimension="ANSWER_AND_DISTRACTOR_QUALITY"] {
+  --c: var(--magenta);
+}
+[data-theme="mad"] .app [data-dimension="DIFFICULTY_APPROPRIATENESS"] {
+  --c: var(--orange);
+}
+[data-theme="mad"] .app [data-dimension="EXAM_STYLE_ALIGNMENT"] {
+  --c: var(--violet);
+}
+[data-theme="mad"] .app [data-dimension="LEARNING_OBJECTIVE_ALIGNMENT"] {
+  --c: var(--yellow);
+}
+[data-theme="mad"] .app [data-dimension="REFERENCE_MATERIAL_SUPPORT"] {
+  --c: var(--teal);
+}
+
+/* hero: the verdict word in Creepster, glowing in the verdict's colour, the coil in the corner */
+[data-theme="mad"] .app .res-hero {
+  --hv: var(--ok);
+  position: relative;
+  overflow: hidden;
+  /* one column: the themed words are long ("The experiment failed"), the facts run below them */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px 28px;
+  border: 1px solid #5a3d7c;
+  border-radius: 18px;
+  padding: 26px 150px 26px 30px;
+  background:
+    radial-gradient(ellipse at 20% 50%, color-mix(in srgb, var(--hv) 18%, transparent), transparent 60%),
+    radial-gradient(ellipse at 90% 0%, rgba(255, 62, 207, 0.22), transparent 55%), #1a0e26;
+}
+[data-theme="mad"] .app .res-hero.verdict-UNRESOLVED {
+  --hv: var(--bad);
+}
+[data-theme="mad"] .app .res-hero.verdict-REVIEW_ONLY {
+  --hv: var(--warn);
+}
+[data-theme="mad"] .app .res-hero.verdict-unknown {
+  --hv: var(--unknown);
+}
+[data-theme="mad"] .app .res-hero > * {
+  position: relative;
+  z-index: 1;
+}
+[data-theme="mad"] .app .res-hero::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  bottom: -20px;
+  width: 160px;
+  height: 200px;
+  opacity: 0.5;
+  pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 200'><rect x='66' y='60' width='28' height='130' fill='%235b3f2a'/><g stroke='%23c88a4a' stroke-width='4'><line x1='62' x2='98' y1='70' y2='74'/><line x1='62' x2='98' y1='80' y2='84'/><line x1='62' x2='98' y1='90' y2='94'/><line x1='62' x2='98' y1='100' y2='104'/><line x1='62' x2='98' y1='110' y2='114'/><line x1='62' x2='98' y1='120' y2='124'/><line x1='62' x2='98' y1='130' y2='134'/><line x1='62' x2='98' y1='140' y2='144'/><line x1='62' x2='98' y1='150' y2='154'/><line x1='62' x2='98' y1='160' y2='164'/><line x1='62' x2='98' y1='170' y2='174'/><line x1='62' x2='98' y1='180' y2='184'/></g><circle cx='80' cy='44' r='26' fill='%239a9aa8'/><path d='M80 18 L60 0 M80 18 L110 2 M100 40 L150 20' stroke='%23e9dcff' stroke-width='3' fill='none'/></svg>")
+    center / contain no-repeat;
+  filter: drop-shadow(0 0 6px rgba(233, 220, 255, 0.5));
+}
+[data-theme="mad"] .app .res-hero-label {
+  font: 13px var(--font-type);
+  color: #c2b3dc;
+}
+[data-theme="mad"] .app .res-hero-word {
+  font: 400 clamp(54px, 7vw, 88px) var(--font-title);
+  line-height: 1;
+  color: var(--hv);
+  text-shadow:
+    0 0 20px color-mix(in srgb, var(--hv) 80%, transparent),
+    0 0 60px color-mix(in srgb, var(--hv) 40%, transparent);
+  animation:
+    res-zap 3s infinite,
+    res-stamp-mad 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+/* an unrecognised verdict is plain words: no themed lettering, no glow */
+[data-theme="mad"] .app .res-hero.verdict-unknown .res-hero-word {
+  font: 900 28px var(--font-body);
+  text-shadow: none;
+  animation: none;
+}
+@keyframes res-zap {
+  0%,
+  86%,
+  100% {
+    filter: none;
+  }
+  88% {
+    filter: brightness(1.8);
+  }
+  90% {
+    filter: brightness(0.7);
+  }
+  92% {
+    filter: brightness(1.5);
+  }
+}
+@keyframes res-stamp-mad {
+  from {
+    transform: scale(1.5) rotate(-4deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+[data-theme="mad"] .app .res-hero-facts {
+  gap: 8px;
+}
+[data-theme="mad"] .app .res-hero-facts > span {
+  font: 700 13px var(--font-body);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #4a3166;
+  color: #e6dcf7;
+}
+[data-theme="mad"] .app .res-hero-facts code {
+  font: 12px var(--font-type);
+  color: #c2b3dc;
+}
+/* lighter than --text-hint: the glow behind the hero lifts its background (see the header) */
+[data-theme="mad"] .app .res-hero-note {
+  font-size: 12px;
+  color: #c2b3dc;
+}
+
+/* the answer key: before and after, joined by a bolt */
+[data-theme="mad"] .app .res-key {
+  border-radius: 16px;
+}
+[data-theme="mad"] .app .res-key small {
+  font: 13px var(--font-type);
+  letter-spacing: 0;
+}
+[data-theme="mad"] .app .res-key b {
+  font: 900 20px var(--font-body);
+}
+[data-theme="mad"] .app .res-key-arrow {
+  font-size: 0;
+}
+[data-theme="mad"] .app .res-key-arrow::before {
+  content: "⚡";
+  font-size: 30px;
+}
+
+/* tabs: pills, the open one is charged cyan */
+[data-theme="mad"] .app .res-tabs {
+  border-bottom: none;
+  gap: 6px;
+  flex-wrap: wrap;
+  overflow: visible;
+  margin-bottom: 16px;
+}
+[data-theme="mad"] .app .res-tabs [role="tab"] {
+  border: 1px solid var(--border-field);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font: 700 14px var(--font-body);
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+[data-theme="mad"] .app .res-tabs [role="tab"][aria-selected="true"] {
+  color: var(--accent-ink);
+  background: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(41, 231, 255, 0.4);
+}
+[data-theme="mad"] .app .res-tabs [role="tab"][aria-selected="true"] .res-tab-count {
+  color: var(--accent-ink);
+}
+
+/* Overview: every tile is a flask; its state repeats the verdict the badge states in words */
+[data-theme="mad"] .app .res-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
+}
+[data-theme="mad"] .app .res-tile {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  gap: 6px 12px;
+  align-content: start;
+  border: 1px solid #3f2a58;
+  border-radius: 16px;
+  background: var(--bg-inset);
+  padding: 14px;
+  font: 400 14px/1.45 var(--font-body);
+}
+[data-theme="mad"] .app .res-tile > :not(.res-flask) {
+  grid-column: 2;
+}
+[data-theme="mad"] .app .res-tile:hover {
+  border-color: var(--c);
+}
+[data-theme="mad"] .app .res-tile[data-tone="bad"] {
+  border-color: var(--bad);
+  box-shadow: 0 0 22px rgba(255, 93, 122, 0.25);
+  animation: res-alarm 2.2s ease-in-out infinite;
+}
+@keyframes res-alarm {
+  50% {
+    box-shadow: 0 0 34px rgba(255, 93, 122, 0.45);
+  }
+}
+[data-theme="mad"] .app .res-tile-name {
+  font: 900 15px var(--font-body);
+  letter-spacing: 0;
+  color: var(--c);
+}
+[data-theme="mad"] .app .res-tile-summary {
+  color: #cdbfe4;
+}
+[data-theme="mad"] .app .res-flask {
+  display: block;
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  width: 62px;
+  height: 84px;
+  overflow: visible;
+}
+[data-theme="mad"] .app .res-flask-glassfill {
+  fill: rgba(255, 255, 255, 0.05);
+}
+[data-theme="mad"] .app .res-flask-liquid {
+  fill: var(--c);
+  opacity: 0.85;
+  transform: translateY(30px);
+}
+[data-theme="mad"] .app .res-flask-glass {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2;
+}
+[data-theme="mad"] .app .res-flask-cork {
+  fill: #7a5a3a;
+}
+[data-theme="mad"] .app .res-flask-bubble,
+[data-theme="mad"] .app .res-flask-smoke {
+  opacity: 0;
+}
+[data-theme="mad"] .app .res-flask-bubble {
+  fill: #fff;
+}
+[data-theme="mad"] .app .res-flask-smoke {
+  fill: var(--bad);
+  filter: blur(3px);
+}
+/* ok: calm, the liquid sits still */
+/* warn: bubbling */
+[data-theme="mad"] .app .res-tile[data-tone="warn"] .res-flask-liquid {
+  transform: translateY(40px);
+}
+[data-theme="mad"] .app .res-tile[data-tone="warn"] .res-flask-bubble,
+[data-theme="mad"] .app .res-tile[data-tone="bad"] .res-flask-bubble {
+  animation: res-bubble 2.4s ease-in infinite;
+}
+[data-theme="mad"] .app .res-flask-bubble:nth-of-type(2) {
+  animation-delay: 0.6s;
+}
+[data-theme="mad"] .app .res-flask-bubble:nth-of-type(3) {
+  animation-delay: 1.2s;
+}
+/* bad: boiling over, smoke rising */
+[data-theme="mad"] .app .res-tile[data-tone="bad"] .res-flask-liquid {
+  transform: translateY(22px);
+}
+[data-theme="mad"] .app .res-tile[data-tone="bad"] .res-flask-bubble {
+  animation-duration: 0.9s;
+}
+[data-theme="mad"] .app .res-tile[data-tone="bad"] .res-flask-smoke {
+  animation: res-smoke 2.6s ease-out infinite;
+}
+[data-theme="mad"] .app .res-flask-smoke:nth-of-type(2) {
+  animation-delay: 0.7s;
+}
+[data-theme="mad"] .app .res-flask-smoke:nth-of-type(3) {
+  animation-delay: 1.4s;
+}
+/* unknown (insufficient basis, or a value the app does not know): an empty, dashed flask */
+[data-theme="mad"] .app .res-tile[data-tone="unknown"] .res-flask-liquid {
+  opacity: 0;
+}
+[data-theme="mad"] .app .res-tile[data-tone="unknown"] .res-flask-glass {
+  stroke: var(--unknown);
+  stroke-dasharray: 5 4;
+}
+@keyframes res-bubble {
+  from {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+@keyframes res-smoke {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-40px) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Findings: one accordion per experiment, its colour down the left edge */
+[data-theme="mad"] .app .res-acc {
+  border: 1px solid #3f2a58;
+  border-left: 6px solid var(--c);
+  border-radius: 16px;
+  background: var(--bg-inset);
+}
+[data-theme="mad"] .app .res-acc-head h3 {
+  font: 900 16px var(--font-body);
+  letter-spacing: 0;
+  color: var(--c);
+}
+[data-theme="mad"] .app .res-acc-first {
+  color: #cdbfe4;
+  font-size: 14px;
+}
+[data-theme="mad"] .app .res-readmore {
+  font: 700 14px var(--font-body);
+  color: var(--link);
+  text-decoration: none;
+  border-radius: 6px;
+}
+[data-theme="mad"] .app .res-readmore:hover {
+  text-decoration: underline;
+}
+[data-theme="mad"] .app .res-acc-body {
+  font-size: 15px;
+  color: #efe6fb;
+}
+[data-theme="mad"] .app .res-basis {
+  font: 13px/1.55 var(--font-type);
+}
+[data-theme="mad"] .app .res-acc-body h4 {
+  font: 15px var(--font-type);
+}
+[data-theme="mad"] .app .res-acc-after {
+  border-top-color: #4a3166;
+  font-size: 14px;
+  color: #cdbfe4;
+}
+
+/* the corrected question, side by side */
+[data-theme="mad"] .app .res-q,
+[data-theme="mad"] .app .res-ev-item,
+[data-theme="mad"] .app .res-reval-list li {
+  border: 1px solid #3f2a58;
+  background: var(--bg-inset);
+}
+[data-theme="mad"] .app .res-q {
+  border-radius: 16px;
+  padding: 16px;
+}
+[data-theme="mad"] .app .res-q h3,
+[data-theme="mad"] .app .res-sub {
+  font: 15px var(--font-type);
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+[data-theme="mad"] .app .res-opt {
+  border-color: #3a2652;
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+[data-theme="mad"] .app .res-opt.is-key {
+  border-color: var(--lime);
+}
+[data-theme="mad"] .app .res-opt.is-changed {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--magenta);
+}
+[data-theme="mad"] .app .res-opt-id {
+  font-weight: 900;
+  color: var(--text);
+}
+[data-theme="mad"] .app .res-chg-list code,
+[data-theme="mad"] .app .res-headline code {
+  font-family: var(--font-type);
+  color: var(--magenta);
+}
+[data-theme="mad"] .app .res-ev-item,
+[data-theme="mad"] .app .res-reval-list li {
+  border-radius: 12px;
+}
+[data-theme="mad"] .app .res-reval-list li {
+  border-left: 6px solid var(--c);
+}
+[data-theme="mad"] .app .res-ev-item code {
+  color: var(--teal);
+}
+
+@media (max-width: 760px) {
+  [data-theme="mad"] .app .results {
+    padding: 20px 16px;
+  }
+  [data-theme="mad"] .app .res-hero {
+    padding: 18px;
+  }
+  [data-theme="mad"] .app .res-hero::after {
+    display: none;
+  }
+  [data-theme="mad"] .app .res-tabs [role="tab"] {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  [data-theme="mad"] .app .res-key-arrow {
+    transform: none;
+  }
+}
+
+/* ---------- Professional skin (pro-mockup.html) ----------
+ * Plain wording only (the lexicon's pro words). Contrast (WCAG AA, sRGB, on white unless noted):
+ *  tab #495057 8.2:1 · open tab #1971c2 5.0:1 · count #495057 on #f1f3f5 7.4:1 · hint #697077 5.0:1
+ *  alert (hero) word/badge: #237032 on #ebfbee 5.7 · #a35200 on #fff4e6 5.1 · #c92a2a on #fff5f5
+ *  5.1 · #495057 on #f1f3f5 7.4 · facts #495057 ≥ 7.4 · note #697077 ≥ 4.5 (4.5 on #f1f3f5,
+ *  4.6–4.7 on the coloured alerts) · fact code #212529 on 70% white ≥ 14.9
+ *  alert icon (graphic): white on #237032 6.1 · #a35200 5.6 · #c92a2a 5.5 · #495057 8.2
+ *  key option: key mark #237032 on #ebfbee 5.7 · explanation #697077 on #ebfbee 4.7
+ *  read more #1971c2 5.0 · code #212529 on #f1f3f5 13.9 · model-judgment tag #495057 8.2
+ */
+[data-theme="pro"] .app .results {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+/* the verdict is an alert: green, amber or red, with a round icon */
+[data-theme="pro"] .app .res-hero {
+  --hv: var(--ok);
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: start;
+  border: 1px solid #b2f2bb;
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+[data-theme="pro"] .app .res-hero.verdict-UNRESOLVED {
+  --hv: var(--bad);
+  border-color: #ffc9c9;
+}
+[data-theme="pro"] .app .res-hero.verdict-REVIEW_ONLY {
+  --hv: var(--warn);
+  border-color: #ffd8a8;
+}
+[data-theme="pro"] .app .res-hero.verdict-unknown {
+  --hv: var(--unknown);
+  border-color: var(--border);
+}
+[data-theme="pro"] .app .res-hero::before {
+  content: "✓";
+  content: "✓" / "";
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--hv);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+[data-theme="pro"] .app .res-hero.verdict-UNRESOLVED::before {
+  content: "!";
+  content: "!" / "";
+}
+[data-theme="pro"] .app .res-hero.verdict-REVIEW_ONLY::before {
+  content: "i";
+  content: "i" / "";
+}
+[data-theme="pro"] .app .res-hero.verdict-unknown::before {
+  content: "?";
+  content: "?" / "";
+}
+[data-theme="pro"] .app .res-hero > * {
+  grid-column: 2;
+}
+[data-theme="pro"] .app .res-hero-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+[data-theme="pro"] .app .res-hero-word {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--hv);
+}
+[data-theme="pro"] .app .res-hero-facts {
+  gap: 6px 18px;
+  font-size: 13px;
+}
+[data-theme="pro"] .app .res-hero-facts code {
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+[data-theme="pro"] .app .res-hero-note {
+  font-size: 12px;
+}
+
+/* answer key: two white cards with a coloured edge */
+[data-theme="pro"] .app .res-keyswap {
+  gap: 12px;
+}
+[data-theme="pro"] .app .res-key {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #ffffff;
+}
+[data-theme="pro"] .app .res-key-from {
+  border-left: 4px solid var(--bad);
+}
+[data-theme="pro"] .app .res-key-to {
+  border-left: 4px solid var(--ok);
+}
+[data-theme="pro"] .app .res-key small {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-bottom: 2px;
+}
+[data-theme="pro"] .app .res-key b {
+  font-size: 15px;
+  margin-right: 6px;
+  color: var(--text);
+}
+[data-theme="pro"] .app .res-key-arrow {
+  font-size: 20px;
+  color: var(--text-muted);
+}
+
+/* tabs: plain text, a blue underline on the open one, counts in a grey pill */
+[data-theme="pro"] .app .res-tabs {
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 16px;
+}
+[data-theme="pro"] .app .res-tabs [role="tab"] {
+  min-height: 0;
+  padding: 10px 16px;
+  margin-bottom: -2px;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-soft);
+}
+[data-theme="pro"] .app .res-tabs [role="tab"][aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+[data-theme="pro"] .app .res-tab-count {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--gray1);
+  color: var(--text-soft);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+/* Overview: white tiles, blue border on hover */
+[data-theme="pro"] .app .res-tile {
+  min-height: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 400;
+}
+[data-theme="pro"] .app .res-tile:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #ffffff;
+}
+[data-theme="pro"] .app .res-tile-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+[data-theme="pro"] .app .res-tile-summary {
+  color: var(--text-soft);
+}
+
+/* Findings: white accordions, the re-check in a grey box */
+[data-theme="pro"] .app .res-acc {
+  border-radius: 8px;
+  background: #ffffff;
+  margin-bottom: 8px;
+  padding: 12px 16px;
+}
+[data-theme="pro"] .app .res-acc-head h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+[data-theme="pro"] .app .res-acc-first {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+[data-theme="pro"] .app .res-readmore {
+  min-height: 0;
+  padding: 4px 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--link);
+  border-radius: 4px;
+}
+[data-theme="pro"] .app button.res-readmore:hover:not(:disabled) {
+  background: none;
+  color: var(--accent-hover);
+}
+[data-theme="pro"] .app .res-acc-body h4 {
+  font-weight: 600;
+  color: var(--text);
+}
+[data-theme="pro"] .app .res-acc-after {
+  border-top: none;
+  padding: 10px 12px;
+  background: var(--gray1);
+  border-radius: 8px;
+}
+
+/* the corrected question, side by side */
+[data-theme="pro"] .app .res-q,
+[data-theme="pro"] .app .res-ev-item,
+[data-theme="pro"] .app .res-reval-list li {
+  border-radius: 8px;
+  background: #ffffff;
+}
+[data-theme="pro"] .app .res-q {
+  padding: 14px;
+}
+[data-theme="pro"] .app .res-q h3 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+[data-theme="pro"] .app .res-sub {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+}
+[data-theme="pro"] .app .res-opt {
+  border-radius: 6px;
+}
+[data-theme="pro"] .app .res-opt.is-key {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+[data-theme="pro"] .app .res-opt.is-changed {
+  outline: none;
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+[data-theme="pro"] .app .res-opt-id {
+  color: var(--text);
+}
+[data-theme="pro"] .app .res-chg-list code,
+[data-theme="pro"] .app .res-headline code {
+  background: var(--gray1);
+  color: var(--text);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+[data-theme="pro"] .app .res-ev-item code {
+  color: var(--text);
+}
+
+@media (max-width: 760px) {
+  [data-theme="pro"] .app .results {
+    padding: 16px;
+  }
+  [data-theme="pro"] .app .res-hero {
+    padding: 14px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* no stamp, zap, alarm, bubbling or smoke; a flask keeps its still state */
+  .app .res-hero-word,
+  .app .res-tile,
+  .app .res-flask-bubble,
+  .app .res-flask-smoke {
+    animation: none !important;
+  }
+  [data-theme="mad"] .app .res-tile[data-tone="warn"] .res-flask-bubble,
+  [data-theme="mad"] .app .res-tile[data-tone="bad"] .res-flask-bubble {
+    opacity: 0.8;
+  }
+  [data-theme="mad"] .app .res-tile[data-tone="bad"] .res-flask-bubble:nth-of-type(2) {
+    transform: translateY(-14px);
+  }
+  [data-theme="mad"] .app .res-tile[data-tone="bad"] .res-flask-smoke {
+    opacity: 0.45;
+    transform: translateY(-10px);
+  }
+}
+/* ---------- results footer: copy corrected question, next question (task 4.4, Req 9.4) ----------
+ * The prototypes' `.resfoot`: Containment and Mad Scientist put the copy button left and the next
+ * button right; Professional keeps both on the right (light + filled). Buttons take each theme's
+ * own button look (theme css); focus uses the global `.app :focus-visible` ring.
+ * Contrast (WCAG AA): the "not proven" note is --text on --warn-bg with a --warn edge
+ * (containment #e9ece4 on #1d180e 14.6:1 · mad #f4ecff on ~#2a1a1c 14:1 · pro #212529 on #fff4e6
+ * 14.9:1); Professional's light button #1864ab on #e7f5ff 5.4:1.
+ */
+.app .res-foot {
+  margin-top: 22px;
+}
+.app .res-foot-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app .res-foot-buttons .res-next {
+  margin-left: auto;
+}
+.app .res-copy-unproven {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--warn);
+  background: var(--warn-bg);
+  color: var(--text);
+}
+.app .res-copy-manual {
+  margin: 0 0 8px;
+}
+.app .res-copy-text {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  font: 13px/1.5 var(--font-mono, monospace);
+  white-space: pre-wrap;
+}
+[data-theme="containment"] .app .res-foot-buttons button {
+  padding: 13px 18px;
+}
+[data-theme="mad"] .app .res-copy-unproven {
+  border-radius: 12px;
+}
+[data-theme="mad"] .app .res-foot-buttons button:not(.button-primary) {
+  padding: 13px 22px;
+}
+[data-theme="pro"] .app .res-foot-buttons {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+[data-theme="pro"] .app .res-foot-buttons .res-next {
+  margin-left: 0;
+}
+[data-theme="pro"] .app .res-copy-button {
+  background: var(--accent-light);
+  border-color: transparent;
+  color: var(--accent-hover);
+}
+[data-theme="pro"] .app .res-copy-unproven {
+  border-radius: var(--radius);
+}
+@media (max-width: 760px) {
+  .app .res-foot-buttons button {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- narrator bar (task 5.2, Req 10.6) ----------
+ * The prototypes' `.narbar`: label, the note on its own line, the toggle on the right. Never shown
+ * in Professional. The note uses --text-hint instead of the prototypes' darker greys (#6c7766,
+ * #8571a3) for AA contrast. The ✦ pulses while narrating, except under reduced motion.
+ */
+.app .narbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border: 1px dashed var(--text-hint);
+  font-size: 14px;
+}
+.app .narbar small {
+  flex-basis: 100%;
+  order: 3;
+  color: var(--text-hint);
+  font-size: 12px;
+}
+.app .narbar .narbar-toggle {
+  margin-left: auto;
+  font-size: 13px;
+}
+.app .narbar .narbar-toggle[aria-pressed="true"] {
+  text-decoration: underline;
+}
+.app .narbar[data-status="loading"] .narbar-mark {
+  display: inline-block;
+  animation: narbar-pulse 1.2s ease-in-out infinite;
+}
+@keyframes narbar-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+[data-theme="containment"] .app .narbar {
+  border-color: #3a443a;
+  background: #0f130f;
+  color: #cfd8c8;
+  font:
+    600 13px ui-monospace,
+    Menlo,
+    monospace;
+}
+[data-theme="containment"] .app .narbar small {
+  font:
+    400 12px system-ui,
+    sans-serif;
+}
+[data-theme="mad"] .app .narbar {
+  border-color: #6d5294;
+  border-radius: 14px;
+  background: rgba(167, 123, 255, 0.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .narbar[data-status="loading"] .narbar-mark {
+    animation: none;
+  }
+}

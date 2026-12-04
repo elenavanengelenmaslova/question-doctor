@@ -1,0 +1,204 @@
+/*
+ * Containment Lab (docs/kiroween/prototype/containment-flow.html): dark green room, hazard stripe,
+ * flickering lamp, scanlines, monospace headings. System fonts only, as in the prototype.
+ * Everything is scoped to the signed-in shell (.app) so the Gate keeps its own fixed look.
+ *
+ * Contrast (WCAG AA, measured with the sRGB formula on the panel #151a15 unless noted):
+ *  text #e9ece4 14.8:1 · muted #8b918a 5.5:1 · hint #8b958a 5.7:1 (prototype #6c7766 was 3.8:1)
+ *  green #b7e07a 11.7:1 · amber #e0a03a 7.8:1 · bad #ff6e5a 6.4:1 · unknown #90a4ae 6.8:1
+ *  primary button #0d140a on #b7e07a 12.4:1 · field text on #0a0d0a 16.4:1
+ *  non-text: field border #5c6b56 3.4:1 on the field (prototype #3a443a was 1.9:1),
+ *  focus ring #e0a03a 7.8:1 on the panel, 8.6:1 on a field
+ */
+[data-theme="containment"] {
+  --page-bg: #0b0e0b;
+  --bg-elev: #151a15;
+  --bg-inset: #0f130f;
+  --bg-field: #0a0d0a;
+  --border: #2f3a2f;
+  --border-field: #5c6b56;
+  --border-button: #5c6b56;
+  --text: #e9ece4;
+  --text-soft: #cfd8c8;
+  --text-muted: #8b918a;
+  --text-hint: #8b958a;
+  --label: #a8b4a1;
+  --accent: #b7e07a;
+  --accent-ink: #0d140a;
+  --accent-2: #e0a03a;
+  --focus: #e0a03a;
+  --link: #b7e07a;
+  --ok: #b7e07a;
+  --warn: #e0a03a;
+  --bad: #ff6e5a;
+  --unknown: #90a4ae;
+  --ok-bg: #131a10;
+  --warn-bg: #1d180e;
+  --bad-bg: #1f1312;
+  --unknown-bg: #0f130f;
+  --added-bg: rgba(183, 224, 122, 0.2);
+  --removed-bg: rgba(255, 110, 90, 0.22);
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-label: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 0;
+  --radius-panel: 0;
+  --radius-pill: 999px;
+  --topbar-bg: #151915;
+  --shadow: none;
+}
+
+[data-theme="containment"] body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(183, 224, 122, 0.1), transparent 55%) fixed,
+    var(--page-bg);
+}
+
+/* the lamp (flickers) and the scanlines, behind everything */
+[data-theme="containment"] .app::before,
+[data-theme="containment"] .app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+[data-theme="containment"] .app::before {
+  background: radial-gradient(ellipse at 50% 0%, rgba(183, 224, 122, 0.16), transparent 50%);
+  animation: qd-flicker 9s infinite;
+}
+[data-theme="containment"] .app::after {
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+}
+@keyframes qd-flicker {
+  0%,
+  70%,
+  74%,
+  78%,
+  100% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0.15;
+  }
+  75% {
+    opacity: 0.55;
+  }
+}
+
+/* top bar: dark strip, hazard stripe underneath */
+[data-theme="containment"] .app-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 8px;
+  background: repeating-linear-gradient(45deg, var(--accent-2) 0 14px, #111 14px 28px);
+}
+[data-theme="containment"] .app-header {
+  margin-bottom: 8px;
+}
+[data-theme="containment"] .brand h1 {
+  font: 700 clamp(14px, 1.6vw, 20px) var(--font-head);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+[data-theme="containment"] .brand p {
+  font: 600 13px var(--font-mono);
+  color: var(--text-muted);
+}
+[data-theme="containment"] .brand-mark {
+  width: 24px;
+  height: 24px;
+}
+[data-theme="containment"] .theme-switcher {
+  border: 1px solid #3a443a;
+}
+[data-theme="containment"] .theme-switcher button {
+  font: 700 13px var(--font-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  padding: 7px 12px;
+}
+[data-theme="containment"] .theme-switcher button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* panels, headings, labels */
+[data-theme="containment"] .panel {
+  padding: 28px 32px;
+}
+[data-theme="containment"] .app h2 {
+  font: 700 clamp(16px, 2vw, 22px) var(--font-head);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+[data-theme="containment"] .panel h2::before {
+  content: "▮ ";
+  color: var(--accent-2);
+}
+[data-theme="containment"] .app h3 {
+  font: 700 14px var(--font-head);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+[data-theme="containment"] .app label,
+[data-theme="containment"] .app legend {
+  font: 600 12px var(--font-label);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--label);
+}
+[data-theme="containment"] .app details > summary {
+  font: 700 14px var(--font-mono);
+  color: var(--link);
+}
+
+/* buttons: square, heavy; the primary one is the green slab */
+[data-theme="containment"] .app button {
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+[data-theme="containment"] .app .button-primary {
+  padding: 13px 18px;
+  text-transform: uppercase;
+}
+
+/* badges and the verdict */
+[data-theme="containment"] .app .badge {
+  font: 700 11px var(--font-mono);
+  padding: 3px 8px;
+}
+[data-theme="containment"] .verdict {
+  background: var(--ok-bg);
+}
+[data-theme="containment"] .verdict-word {
+  font: 800 clamp(30px, 4.4vw, 54px) var(--font-head);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--verdict-colour);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--verdict-colour) 35%, transparent);
+}
+[data-theme="containment"] .verdict.verdict-UNRESOLVED {
+  background: var(--bad-bg);
+}
+[data-theme="containment"] .verdict.verdict-REVIEW_ONLY {
+  background: var(--unknown-bg);
+}
+[data-theme="containment"] .stage[data-state="active"] {
+  box-shadow: 0 0 14px rgba(183, 224, 122, 0.25);
+}
+
+@media (max-width: 760px) {
+  [data-theme="containment"] .panel {
+    padding: 20px 16px;
+  }
+  [data-theme="containment"] .theme-switcher button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}

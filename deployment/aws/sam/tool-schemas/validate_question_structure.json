@@ -1,0 +1,15 @@
+{
+  "name": "validate_question_structure",
+  "description": "Deterministic structural check of the original question of the given inspection. No model call. Returns every violation.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "inspectionId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "inspectionId"
+    ]
+  }
+}

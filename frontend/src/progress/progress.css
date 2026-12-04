@@ -1,0 +1,264 @@
+/*
+ * Progress per theme (task 4.1). Prototypes: containment-flow.html (gas jar), mad-scientist-flow.html
+ * (rainbow flask), pro-mockup.html (spinner + bar).
+ *
+ * Fill levels are discrete, one per reported stage (progressView.ts), and only change when the
+ * status does; the prototypes' timed fill (6 s / 4 s) is not copied because it would look like real
+ * progress. Motion runs only while `data-moving="true"` and never under reduced motion.
+ */
+.app .progress {
+  text-align: center;
+}
+.app .progress[data-compact="true"] {
+  text-align: start;
+}
+.app .progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+.app .progress[data-compact="true"] .progress-head {
+  justify-content: space-between;
+}
+.app .progress-head h2 {
+  margin: 0;
+}
+.app .progress-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.app .progress[data-compact="true"] .progress-line,
+.app .progress[data-compact="true"] .stages {
+  justify-content: flex-start;
+}
+.app .progress-line code {
+  color: var(--text);
+}
+.app .progress-id {
+  overflow-wrap: anywhere;
+}
+.app .progress-note {
+  margin: 0.75rem auto 0;
+  max-width: 34rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.app .progress .alert {
+  text-align: start;
+  margin-top: 1rem;
+}
+.app .progress-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.5rem auto 1rem;
+}
+
+/* ── Containment Lab: the gas jar ───────────────────────── */
+.app .progress-visual-containment .jar {
+  position: relative;
+  width: 150px;
+  height: 200px;
+}
+.app .progress-visual-containment .jar-lid {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 0;
+  height: 16px;
+  background: #2f3a2f;
+  border-radius: 3px;
+}
+.app .progress-visual-containment .jar-glass {
+  position: absolute;
+  inset: 16px 0 0;
+  border-radius: 24px;
+  border: 2px solid #5c6b56;
+  background: linear-gradient(160deg, rgba(42, 58, 42, 0.9), rgba(10, 16, 10, 0.95));
+  overflow: hidden;
+}
+.app .progress-visual-containment .jar-gas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8%;
+  background: linear-gradient(0deg, rgba(183, 224, 122, 0.55), rgba(183, 224, 122, 0.1));
+  transition: height 1.2s ease-in-out;
+}
+.app .progress-visual-containment[data-stage="accepted"] .jar-gas {
+  height: 25%;
+}
+.app .progress-visual-containment[data-stage="running"] .jar-gas {
+  height: 55%;
+}
+.app .progress-visual-containment .jar-q {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font: 700 76px var(--font-mono);
+  text-shadow: 0 0 22px rgba(183, 224, 122, 0.6);
+}
+.app .progress-visual-containment .jar-bub {
+  position: absolute;
+  bottom: -10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(183, 224, 122, 0.5);
+  opacity: 0;
+}
+.app .progress-visual-containment[data-moving="true"] .jar-q {
+  animation: qd-jar-breathe 3.2s ease-in-out infinite;
+}
+.app .progress-visual-containment[data-moving="true"] .jar-bub {
+  opacity: 1;
+  animation: qd-jar-rise 3.4s linear infinite;
+}
+@keyframes qd-jar-breathe {
+  50% {
+    opacity: 0.65;
+  }
+}
+@keyframes qd-jar-rise {
+  to {
+    transform: translateY(-190px);
+    opacity: 0;
+  }
+}
+
+/* ── Mad Scientist: the rainbow flask ───────────────────── */
+.app .progress-visual-mad .flask {
+  width: 160px;
+  height: 214px;
+  display: block;
+}
+.app .progress-visual-mad .flask-liquid {
+  fill: var(--lime);
+  transform: translateY(-6px);
+  transition: transform 1.2s ease-in-out;
+}
+.app .progress-visual-mad[data-stage="accepted"] .flask-liquid {
+  transform: translateY(-18px);
+}
+.app .progress-visual-mad[data-stage="running"] .flask-liquid {
+  transform: translateY(-40px);
+}
+.app .progress-visual-mad .flask-bubble {
+  opacity: 0;
+}
+.app .progress-visual-mad[data-moving="true"] .flask-liquid {
+  animation: qd-flask-rainbow 6s linear infinite;
+}
+.app .progress-visual-mad[data-moving="true"] .flask-bubble {
+  opacity: 0.9;
+  animation: qd-flask-bubble 2.4s ease-in infinite;
+}
+@keyframes qd-flask-rainbow {
+  0%,
+  100% {
+    fill: #9dff3a;
+  }
+  25% {
+    fill: #29e7ff;
+  }
+  50% {
+    fill: #ff3ecf;
+  }
+  75% {
+    fill: #ff9a1f;
+  }
+}
+@keyframes qd-flask-bubble {
+  from {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+[data-theme="mad"] .app .progress-head h2 {
+  font: 38px var(--font-title);
+  color: var(--cyan);
+  text-shadow: 0 0 16px rgba(41, 231, 255, 0.6);
+  letter-spacing: 1px;
+}
+[data-theme="mad"] .app .progress[data-compact="true"] .progress-head h2 {
+  font-size: 28px;
+}
+[data-theme="mad"] .app .stage[data-state="done"] {
+  color: var(--lime);
+  border-color: var(--lime);
+}
+
+/* ── Containment Lab: title ─────────────────────────────── */
+[data-theme="containment"] .app .progress-head h2 {
+  font: 700 20px var(--font-head);
+  letter-spacing: 3px;
+}
+[data-theme="containment"] .app .stages {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 1px;
+}
+
+/* ── Professional: spinner + bar ────────────────────────── */
+.app .progress-visual-pro {
+  min-height: 52px;
+  justify-content: flex-end;
+}
+.app .progress-visual-pro .loader {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 4px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-top-color: var(--accent);
+  margin: 0 auto 14px;
+  animation: qd-spin 0.8s linear infinite;
+}
+.app .progress-visual-pro .progress-bar {
+  width: 100%;
+  max-width: 360px;
+}
+.app .progress-visual-pro[data-moving="false"] .progress-bar > span {
+  display: none;
+}
+@keyframes qd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+[data-theme="pro"] .app .progress-head h2 {
+  font-size: 18px;
+}
+
+/* ── Reduced motion: stop everything, keep the stage levels ── */
+.app .progress-visual[data-motion="reduced"] *,
+.app .progress-visual[data-motion="reduced"] *::before,
+.app .progress-visual[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.app .progress-visual-pro[data-motion="reduced"] .progress-bar > span {
+  width: 100%;
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .progress-visual *,
+  .app .progress-visual *::before,
+  .app .progress-visual *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

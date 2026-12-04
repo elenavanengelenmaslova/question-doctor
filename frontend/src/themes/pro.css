@@ -1,0 +1,252 @@
+/*
+ * Professional (docs/kiroween/prototype/pro-mockup.html): light, Mantine-style tokens. White
+ * cards, blue primary, light badges, Inter. No decorations, no scare.
+ * Scoped to the signed-in shell (.app); the Gate keeps its own look.
+ *
+ * Where the prototype's library colours miss WCAG AA, a darker shade of the same hue is used:
+ *  text #212529 15.4:1 on white, 14.6:1 on the page #f8f9fa
+ *  dimmed #697077 5.0:1 on white, 4.8:1 on #f8f9fa (prototype #868e96 was 3.3:1)
+ *  filled button white on #1971c2 5.0:1, hover #1864ab 6.1:1 (prototype #228be6 was 3.6:1)
+ *  light button / link #1971c2 4.5:1 on #e7f5ff, 5.0:1 on white
+ *  badges: #237032 on #ebfbee 5.7:1 (was #2f9e44, 3.2:1) · #a35200 on #fff4e6 5.1:1 (was #f08c00,
+ *  2.3:1) · #c92a2a on #fff5f5 5.1:1 (was #e03131, 4.2:1) · #495057 on #f1f3f5 7.4:1
+ *  verdict titles (20 px bold, large text): #2b8a3e on #ebfbee 4.1:1, #c92a2a on #fff5f5 5.1:1
+ *  non-text: field border #868e96 3.3:1 on white (prototype #ced4da was 1.5:1),
+ *  focus ring #1971c2 5.0:1 on white
+ */
+[data-theme="pro"] {
+  --page-bg: #f8f9fa;
+  --bg-elev: #ffffff;
+  --bg-inset: #ffffff;
+  --bg-field: #ffffff;
+  --gray1: #f1f3f5;
+  --border: #dee2e6;
+  --border-field: #868e96;
+  --border-button: #ced4da;
+  --text: #212529;
+  --text-soft: #495057;
+  --text-muted: #697077;
+  --text-hint: #697077;
+  --label: #212529;
+  --accent: #1971c2;
+  --accent-hover: #1864ab;
+  --accent-light: #e7f5ff;
+  --accent-ink: #ffffff;
+  --accent-2: #a35200;
+  --focus: #1971c2;
+  --link: #1971c2;
+  --ok: #237032;
+  --warn: #a35200;
+  --bad: #c92a2a;
+  --unknown: #495057;
+  --ok-bg: #ebfbee;
+  --warn-bg: #fff4e6;
+  --bad-bg: #fff5f5;
+  --unknown-bg: #f1f3f5;
+  --added-bg: #d3f9d8;
+  --removed-bg: #ffe3e3;
+  --font-body: "Inter", -apple-system, "Segoe UI", sans-serif;
+  --font-head: var(--font-body);
+  --font-label: var(--font-body);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 8px;
+  --radius-panel: 8px;
+  --radius-button: 8px;
+  --radius-pill: 999px;
+  --topbar-bg: #ffffff;
+  --topbar-border: #dee2e6;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="pro"] .app {
+  font-size: 15px;
+  line-height: 1.55;
+}
+[data-theme="pro"] .app > main {
+  padding-top: 28px;
+}
+
+/* header: white bar, blue square logo, segmented theme control */
+[data-theme="pro"] .brand h1 {
+  font-size: 17px;
+  font-weight: 700;
+}
+[data-theme="pro"] .brand p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+[data-theme="pro"] .brand-mark {
+  --accent-2: #ffffff;
+  background: var(--accent);
+  border-radius: 8px;
+  padding: 4px;
+}
+[data-theme="pro"] .theme-switcher {
+  background: var(--gray1);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+[data-theme="pro"] .theme-switcher button {
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+[data-theme="pro"] .theme-switcher button[aria-pressed="true"] {
+  background: #ffffff;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+/* paper cards and type */
+[data-theme="pro"] .panel {
+  padding: 24px;
+  animation: none;
+}
+[data-theme="pro"] .app h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+[data-theme="pro"] .app h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+[data-theme="pro"] .app label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--label);
+}
+[data-theme="pro"] .app legend {
+  font-size: 14px;
+  font-weight: 600;
+}
+[data-theme="pro"] .app input[type="text"],
+[data-theme="pro"] .app input[type="email"],
+[data-theme="pro"] .app input[type="password"],
+[data-theme="pro"] .app textarea,
+[data-theme="pro"] .app select {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+[data-theme="pro"] .app textarea {
+  min-height: 96px;
+}
+[data-theme="pro"] .app input:focus-visible,
+[data-theme="pro"] .app textarea:focus-visible,
+[data-theme="pro"] .app select:focus-visible {
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+[data-theme="pro"] .app :focus-visible {
+  outline-width: 2px;
+}
+[data-theme="pro"] .app fieldset {
+  border-style: solid;
+  border-color: var(--border);
+}
+[data-theme="pro"] .app details > summary {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* buttons: default (white, outlined), filled (primary), light (small) */
+[data-theme="pro"] .app button {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 18px;
+  background: #ffffff;
+}
+[data-theme="pro"] .app button:hover:not(:disabled) {
+  transform: none;
+  background: #f8f9fa;
+}
+[data-theme="pro"] .app .button-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+[data-theme="pro"] .app .button-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+[data-theme="pro"] .app .button-small {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: var(--accent-light);
+  border-color: transparent;
+  color: var(--accent);
+}
+[data-theme="pro"] .app .theme-switcher button,
+[data-theme="pro"] .app .header-tools .who button {
+  min-height: 0;
+  background: none;
+}
+[data-theme="pro"] .app .theme-switcher button[aria-pressed="true"] {
+  background: #ffffff;
+}
+[data-theme="pro"] .app .header-tools .who button {
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* light badges */
+[data-theme="pro"] .app .badge {
+  border: none;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+[data-theme="pro"] .app .badge .raw {
+  text-transform: none;
+}
+
+/* the verdict is an alert */
+[data-theme="pro"] .verdict {
+  --verdict-colour: #2b8a3e;
+  border: 1px solid #b2f2bb;
+  background: var(--ok-bg);
+  box-shadow: none;
+}
+[data-theme="pro"] .verdict.verdict-UNRESOLVED {
+  --verdict-colour: var(--bad);
+  border-color: #ffc9c9;
+  background: var(--bad-bg);
+}
+[data-theme="pro"] .verdict.verdict-REVIEW_ONLY {
+  --verdict-colour: var(--unknown);
+  border-color: var(--border);
+  background: var(--unknown-bg);
+}
+[data-theme="pro"] .verdict-word {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--verdict-colour);
+  animation: none;
+}
+[data-theme="pro"] .verdict-meta {
+  font-size: 13px;
+  color: var(--text-soft);
+}
+[data-theme="pro"] .stage[data-state="active"] {
+  border-color: var(--accent);
+}
+[data-theme="pro"] .progress-bar {
+  height: 8px;
+  background: var(--gray1);
+}
+
+@media (max-width: 760px) {
+  [data-theme="pro"] .panel {
+    padding: 16px;
+  }
+  [data-theme="pro"] .theme-switcher button {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+}

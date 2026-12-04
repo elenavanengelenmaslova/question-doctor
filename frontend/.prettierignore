@@ -1,0 +1,12 @@
+dist
+server-dist
+.amplify
+node_modules
+test-results
+playwright-report
+artifacts
+package-lock.json
+tests/fixtures/*.json
+# Prettier adds trailing commas to .jsonc; the Amplify Gen 3 local image rejects a trailing comma
+# anywhere in amplify.jsonc (invalid_config). Keep it hand-formatted.
+amplify.jsonc

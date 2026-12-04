@@ -52,6 +52,125 @@ Never invent performance or cost numbers — record only measured values. Never 
   `single<BedrockRuntimeClient>(...)` type resolved it cleanly. Finalizing this binding also compiled
   the `api` module fresh, confirming the composition root ties the handler to the real engine.
 
+### Spec 09 frontend: exam session (task 3.2)
+
+- The backend `DifficultyLevel` accepts only FOUNDATIONAL, ASSOCIATE, PROFESSIONAL and EXPERT. A level typed
+  under "Other…" is therefore never sent as `targetDifficulty`; it is appended to `styleGuidelines` as
+  `Target level: <text>.` and counts towards that field's 10000-character limit.
+- The exam session is stored apart from the question draft (`qd.examSession` vs `qd.draft`), so it survives a
+  send (the next question keeps it) and is removed on sign-out.
+- Presets are copied from the approved prototypes' `PRESETS` table (six AWS exams, name/code/level only), and a
+  test asserts the list matches. Presets carry no exam rules.
+- Measured: 372 Vitest and 37 local Playwright integration tests passing after the task.
+
+### Spec 09 frontend: entry skins (task 3.4)
+
+- The native radio/checkbox sits above its drawn marker (`z-index: 1`), so the Mad Scientist vials and the
+  Professional ticks stay real, keyboard-operable inputs. Playwright could not click the tick until this was added.
+- On phones `main` was raised to `z-index: 2`: the page footer shared `z-index: 1` with it and drew over the
+  fixed Submit bar, so in Containment the button could not be tapped. Found by the 390 px Playwright test.
+- Arrows live in the lexicon words only; the CSS `::before`/`::after` arrows that doubled them were removed.
+- Contrast: several prototype colours failed AA and were darkened (e.g. Mad Scientist borders 1.6 to 3.7,
+  Professional hints 3.3 to 5.0). Ratios are recorded in `src/entry/entry.css`.
+- Measured: Vitest 430/430 on two runs, local Playwright integration 43/43 after the task.
+
+### Spec 09 frontend: progress (task 4.1)
+
+- The prototypes fill the jar, flask and progress bar on a 4–6 s timer. The app does not: the backend reports
+  only ACCEPTED, RUNNING, COMPLETED and FAILED, so the picture moves one fixed step per reported status and the
+  only clock is a counter labelled "Elapsed". A timed fill would show progress nobody measured.
+- ACCEPTED stays "waiting"; the run stage only lights up when the backend says RUNNING.
+- The status from the start call's 202 is kept apart from polled status, so the 401 handling never treats a
+  start as a status read.
+- Measured: Vitest 476/476, local Playwright integration 47/47 after the task.
+
+### Spec 09 frontend: results view model (task 4.2)
+
+- `toResultsView` is pure and word-free; the verdict and every enum pass through as `{code, raw}`, and an
+  unknown value becomes `unknown` with the raw value kept. The UI never recomputes or upgrades a verdict.
+- A confidence of 0.5 or more (`HIGH_CONFIDENCE` in `ReviewReport.kt`) is withheld when the evidence basis is
+  `INSUFFICIENT_BASIS` or unknown. Citations are exactly `proposal.citations`.
+- Key change: true only when the set of correct option ids differs between original and proposal.
+- A kill-switch run returns COMPLETED with no report, so the API carries nothing that says "feature
+  unavailable"; the view reports only that no report came back.
+- Measured: Vitest 498/498 after the task.
+
+### Spec 09 frontend: results screen (task 4.3)
+
+- Results are four tabs (Overview, Findings, Fix, Evidence) under a hero and an optional key-change card. All
+  panels stay mounted and inactive ones are `hidden`, so a theme switch (and its scare) keeps the open tab and
+  the open findings.
+- The Mad Scientist flasks are decorative SVG (`aria-hidden`); the verdict is always a text badge too, and an
+  unknown value is shown raw in plain type with no themed tone.
+- Contrast fix: the Mad Scientist hero glow lightened the background, dropping hint text to 3.9:1 and fact codes
+  to 3.7:1; both now use `#c2b3dc` (6.1 and 5.1). Professional's lowest is 4.5:1 (alert note on grey).
+- Measured: Vitest 554/554 on two runs, local Playwright integration 50/50 after the task.
+
+### Spec 09 frontend: copy and next question (task 4.4)
+
+- "Copy corrected question" always copies the complete proposal, never the original, with no ids, citations or
+  verdicts. For a verdict other than REPAIRED the copy still works, but a visible note linked by
+  `aria-describedby` says the fix is not proven (wording chosen during the task; the design did not specify it).
+- "Next question" clears the question and the remembered inspection but keeps `qd.examSession`.
+- Measured: Vitest 576/576, local Playwright integration 51/51; the Playwright test reads the real clipboard back.
+
+### Spec 09 frontend: narrator route (task 5.1)
+
+- `POST /api/narrate` accepts only `{ inspectionId, theme }`; any other field is a 400, so the browser can never
+  send text, a model or parameters. `pro` is refused, so Professional is never narrated.
+- The report is fetched server-side on every request, and the cache key is (inspection id, theme, SHA-256 of the
+  report): a cached narration is served only for the exact report it was made from.
+- Limits (configured defaults, not measured): 30 narrations per user per hour counting real model calls only
+  (cache hits are free, so theme switching does not burn the shared judges account), cache 200 entries / 6 h,
+  Nova Pro `eu.amazon.nova-pro-v1:0`, max tokens 4000, 25 s whole-call timeout, at most one retry.
+- Open check C1: Amplify Gen 3 cuts a server request at 60 s. Report GET (15 s) + model call (25 s) is bounded at
+  40 s, and the server lowers the narrator timeout so the two never pass 50 s; the browser gives up at 55 s and keeps
+  the original wording. One route, no split. Nova Pro latency itself is not measured yet.
+- Kill switch off, or no model wired: 503 with zero fetches and zero model calls. A model failure still answers
+  200 with the original wording, and a full fallback is not cached.
+- Open: Bedrock IAM (task 5.3) and the Amplify route time limit vs the 25 s timeout (task 5.4).
+- Measured: Vitest 603/603 after the task, with the model port faked (no Bedrock calls).
+
+### Spec 09 frontend: narration in the results (task 5.2)
+
+- Narrated text replaces only slots that carry a `data-narration-id`; the question, options, corrected question,
+  verdicts, codes and ids are never narrated, and the view model is unchanged.
+- Professional, the flag off (or unreadable), or a report not yet COMPLETED: no narrate request at all.
+- "Show original wording" restores the exact original text; every failure (409, 503, 429, 5xx, all items fell
+  back) shows the original wording with a plain note.
+- The local Playwright server runs with `QD_NARRATOR_ENABLED=false` because there is no model locally; the
+  narrator suite turns the flag on in the browser with `page.route`.
+- Measured: Vitest 626/626, local Playwright integration 54/54 after the task.
+
+### Spec 09 frontend: narrator IAM (task 5.3)
+
+- The grant is on the Amplify environment role, because `server/bedrockComplete.ts` uses
+  `fromNodeProviderChain()`; the invoker role keeps only `execute-api:Invoke`.
+- Two statements, `bedrock:InvokeModel` only: one on the `eu.amazon.nova-pro-v1:0` profile ARN, one on the
+  `amazon.nova-pro-v1:0` model ARNs the profile routes to (eu-west-3, eu-west-1, eu-central-1, eu-north-1),
+  conditioned on `bedrock:InferenceProfileArn` so the model is reachable only through that profile. The region
+  list is read from `get-inference-profile` at run time.
+- Access Analyzer `validate-policy`: 0 findings. Applied to preview by the owner; verified with
+  `get-role-policy` (8 statements: the 6 baseline plus `NarratorInferenceProfile`, `NarratorNovaProViaProfile`).
+
+### Spec 09 frontend: integration suite (task 6.2)
+
+- Browser word scan per theme over every screen, with a positive control; question and options checked
+  verbatim with `innerText` so CSS upper-casing would be caught (Req 7.3).
+- Permanent contrast check per theme on the exam and results screens (computed colours only). Tightest:
+  Containment 5.0, Mad Scientist 4.95, Professional 4.51 (needs 4.5). One miss found and fixed (4.49:1 hint).
+- WebKit (opt-in project): 21/29; the 8 failures are focus checks. Possible Safari gap: focus is not returned
+  to the theme switch button after a scare.
+- Measured: Vitest 640/640; local Playwright Chromium 64/64 on two runs.
+
+### Spec 09 frontend: preview deploy (task 6.3)
+
+- Kiro's command guard blocked `aws amplifygen3 deploy --env preview`; the owner ran it. `env get` then showed
+  active deployment `0rr5esyuef`, status SUCCEEDED.
+- Post-deploy HTTP checks could not run from this machine: the local network's Fortinet FortiGuard DNS filter
+  resolves `*.amplify.app` to its block page (208.91.112.55) and intercepts TLS even when the real CloudFront
+  address is used. The checks need another network. Not a deployment fault.
+
 ## Potential article examples (verify before publishing)
 
 - The `AiReviewPort` interface + `ReviewQuestionUseCase` parallel fan-out (clean-architecture section).

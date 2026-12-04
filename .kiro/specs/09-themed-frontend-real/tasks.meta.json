@@ -1,0 +1,530 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 `amplify.jsonc`: `requireEmailVerification: true`, remove `disableSignUp`, keep `enabled: true`, `minPasswordLength: 12`; validate with `aws amplifygen3 local run` (Req 2.2)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037285
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374043151
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796375073331
+      }
+    ],
+    "1.2 On a local stack: confirm sign-up (no session), unverified sign-in (403 `EMAIL_NOT_VERIFIED`), the verification link's return and whether it signs in; record the codes (Req 2.3–2.5)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037357
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796375082517
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796375606056
+      }
+    ],
+    "1.3 `session.ts`: `signUpWithPassword`, `resendVerification`, error mapping from 1.2; local test auth gets the same methods (Req 2)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037417
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796375613060
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796377237483
+      }
+    ],
+    "1.4 Proxy: reject sessions with an unverified email (401) + test (Req 2.8)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037467
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796377287082
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796377527292
+      }
+    ],
+    "1.5 `/api/config` public feature flags (`signUp`, `google`, `narrator`) + tests (Req 2.9, 3.1–3.2)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037532
+      },
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796377531059
+      },
+      {
+        "executionId": "cfc1dfa0-c3ae-41bb-ba5f-f63334312ec2",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796380349636
+      },
+      {
+        "executionId": "cfc1dfa0-c3ae-41bb-ba5f-f63334312ec2",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796380520087
+      }
+    ],
+    "1.6 Gate: sign-in / create-account card, doors as submit, \"Check your email\" with resend (60 s), verified return, field errors, accessible names, focus ring (Req 1, 2.1–2.7, 2.10)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037583
+      },
+      {
+        "executionId": "cfc1dfa0-c3ae-41bb-ba5f-f63334312ec2",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796380524103
+      },
+      {
+        "executionId": "84f1c6a4-18ad-4dce-a1f9-35ab2d624942",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796380845829
+      },
+      {
+        "executionId": "29100e37-aff9-42d9-9a79-70756e8dc008",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796381100659
+      },
+      {
+        "executionId": "29100e37-aff9-42d9-9a79-70756e8dc008",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796383542627
+      }
+    ],
+    "1.7 Judges account: `scripts/create-judges-account.sh` (generated password on stdin, `--email-verified`, saved to `~/.questiondoctor/judges-credentials`, never printed); run on preview after the owner's go-ahead (Req 2a)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037633
+      },
+      {
+        "executionId": "29100e37-aff9-42d9-9a79-70756e8dc008",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796384267771
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796384970457
+      }
+    ],
+    "1.8 Top bar user + sign out; 401 → Gate with draft kept and restored (Req 4)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037684
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796384973066
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796385963160
+      }
+    ],
+    "1.9 Google button behind the `google` flag; owner adds the OAuth client and BACKEND secret later (Req 3)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037732
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796385965888
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796386306141
+      }
+    ],
+    "2.1 ThemeContext on the lexicon (`containment | mad | pro`), persisted, old ids migrated (Req 6.5)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037783
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796386309112
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796386641106
+      }
+    ],
+    "2.2 Bundled fonts (`@fontsource/*`, pinned); theme CSS for the three looks from the prototypes (Req 6.1, 6.6)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037841
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796386644919
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796387748059
+      }
+    ],
+    "2.3 ScareOverlay: clip registry, canplay wait, skip, reduced motion, theme applied while dark; scare on every switch, none for Professional (Req 6.2–6.3)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037908
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796387750888
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796388450050
+      }
+    ],
+    "2.4 Every component reads words from `L`; no hard-coded theme strings (Req 7.1)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374037966
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796388452689
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796389259645
+      }
+    ],
+    "3.1 `useEntry` 2-step state + validation with backend limits; draft in `localStorage` (Req 8.1–8.2)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038017
+      },
+      {
+        "executionId": "f115cac7-f626-4224-8335-07fc39a4976e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796389262577
+      },
+      {
+        "executionId": "a67bfcd2-ab9b-40d3-ab20-b695758f7a28",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796393123721
+      },
+      {
+        "executionId": "a67bfcd2-ab9b-40d3-ab20-b695758f7a28",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796393384786
+      }
+    ],
+    "3.2 `ExamSessionPanel` presets, Other…, level Other…; phone bottom sheet (Req 8.3)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038073
+      },
+      {
+        "executionId": "a67bfcd2-ab9b-40d3-ab20-b695758f7a28",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796393389093
+      },
+      {
+        "executionId": "673ac907-7cb6-42bd-a381-6e2f61591677",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796396549250
+      },
+      {
+        "executionId": "673ac907-7cb6-42bd-a381-6e2f61591677",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796396745428
+      }
+    ],
+    "3.3 `toRequest` mapping + unit tests (Req 8.4)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038124
+      },
+      {
+        "executionId": "673ac907-7cb6-42bd-a381-6e2f61591677",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796396811037
+      },
+      {
+        "executionId": "673ac907-7cb6-42bd-a381-6e2f61591677",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796397370701
+      }
+    ],
+    "3.4 Skins: stepper, answer rows (vials for Mad Scientist), extras (Req 6.1)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038176
+      },
+      {
+        "executionId": "673ac907-7cb6-42bd-a381-6e2f61591677",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796397465927
+      },
+      {
+        "executionId": "94c1a7b8-d784-4c23-a018-711191258b0e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796398385223
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796398648945
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796404883897
+      }
+    ],
+    "4.1 Progress per theme on the existing polling hook (Req 9.1)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038226
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796404904020
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796405518811
+      }
+    ],
+    "4.2 `useResultsView` on the real stored report + tests (Req 9.2–9.3)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038275
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796405530257
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796406005939
+      }
+    ],
+    "4.3 Hero, key change, tabs, Overview (flasks for Mad Scientist), Findings with read more, Fix, Evidence (Req 9.2)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038324
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796406017974
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796407798365
+      }
+    ],
+    "4.4 Copy corrected question; next question keeps the exam session (Req 9.4)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038375
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796407808845
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796408522720
+      }
+    ],
+    "5.1 `POST /api/narrate`: gate, limit, server-side report fetch, 409 not ready, LRU cache, kill switch, content-free logs + tests (Req 10.1–10.2, 10.5, 10.7)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038424
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796408534188
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796408944708
+      }
+    ],
+    "5.2 `useNarration` + narrator bar with \"show original wording\"; never for Professional (Req 10.6)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038474
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796408958955
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796409779392
+      }
+    ],
+    "5.3 IAM: `bedrock:InvokeModel` on the Nova Pro profile + model ARNs in `amplify-role.sh` — owner confirms before it runs (Req 10.8)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038526
+      },
+      {
+        "executionId": "90dd8406-8f7d-4668-bfcf-a40e329a443c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796409961072
+      },
+      {
+        "executionId": "df5b308f-2bf5-4fe5-a321-a968e84c236c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796410843390
+      }
+    ],
+    "5.4 Open check C1: Amplify `/api` route duration vs one Nova Pro call; split if needed": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038576
+      },
+      {
+        "executionId": "df5b308f-2bf5-4fe5-a321-a968e84c236c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796410857504
+      },
+      {
+        "executionId": "df5b308f-2bf5-4fe5-a321-a968e84c236c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796411119672
+      }
+    ],
+    "6.1 Vitest: all new units green; `npm run typecheck`, `npm run lint`": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038626
+      },
+      {
+        "executionId": "df5b308f-2bf5-4fe5-a321-a968e84c236c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796411125112
+      },
+      {
+        "executionId": "df5b308f-2bf5-4fe5-a321-a968e84c236c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796411450467
+      }
+    ],
+    "6.2 Playwright integration: sign-in + sign-up per door, switching with scares, flows per theme, no borrowed words on screen, 401 restore, narrator fallback": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038675
+      },
+      {
+        "executionId": "df5b308f-2bf5-4fe5-a321-a968e84c236c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796411457487
+      },
+      {
+        "executionId": "df5b308f-2bf5-4fe5-a321-a968e84c236c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796412643011
+      }
+    ],
+    "6.3 Preview deploy (`aws amplifygen3 deploy --env preview`); never production without the owner's yes (Req 11.6)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038724
+      },
+      {
+        "executionId": "df5b308f-2bf5-4fe5-a321-a968e84c236c",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796413253736
+      },
+      {
+        "executionId": "ae9ac2e7-cd8c-4b5a-b5e3-8d0f0195a96d",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796413948284
+      }
+    ],
+    "6.4 Deployed tests: demo and judges sign-in, sign-up shows \"Check your email\" and the unverified account is refused (ask first, delete after), one real inspection, narration both voices, switching (Req 11.3–11.4)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038773
+      }
+    ],
+    "6.5 Update `docs/kiroween/after-deploy-report.md` with measured results (Req 11.5)": [
+      {
+        "executionId": "9b02db54-dc85-4394-99c2-c5b07356667e",
+        "chatSessionId": "sess_1b9d4911-0942-400a-88c9-b6926969b93c",
+        "timestamp": 1796374038825
+      }
+    ]
+  }
+}
