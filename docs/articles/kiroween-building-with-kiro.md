@@ -1,201 +1,113 @@
-# Building QuestionDoctor with Kiro
+# QuestionDoctor: catch flawed exam questions before your candidates do
 
-> **Status: living draft, started 2026-11-26.** This is the Kiroween write-up: how Kiro was used to
-> build QuestionDoctor. It records only what actually happened in this repository. Sections marked
-> _pending_ describe work that has not run yet; they are filled from real results, never in advance.
->
-> **Submission plan.**
-> 1. QuestionDoctor (this repository, with a plain demo frontend) is submitted first to the *Agents, your
->    rules: Bedrock Managed Agents build* hackathon. That write-up is
->    `docs/articles/building-questiondoctor-managed-agent.md`.
-> 2. Afterwards the whole application is copied into the Stage-1 reviewer, where the
->    themed "costume" frontend variants are added for the Kiroween **Costume Contest** category.
->    The Stage-1 service's own Kiro setup notes (powers, Agent Toolkit, Memory) live in
->    the earlier service's own notes and are summarised, not repeated, here.
->
-> **Honesty rule.** Describe only Kiro usage that happened. Do not claim a hook caught a bug, a spec
-> drove a task, or a scan found an issue until it did. Never invent cost or performance numbers.
+**Try it:** https://preview-poik--questiondoctor.amplify.app (create an account with email verification, or use the judges account from the submission form)
 
-## 1. What was built
+**Demo video (2:13):** [`docs/demo/09-themed-frontend-real/kiroween-demo.mp4`](../demo/09-themed-frontend-real/kiroween-demo.mp4)
 
-QuestionDoctor is a Kotlin/AWS managed agent on the **Amazon Bedrock AgentCore Managed Harness** that
-investigates, repairs and revalidates multiple-choice exam questions under enforced rules. It is
-built on the Stage-1 QuestionDoctor reviewer (Apache 2.0): the inherited seven-dimension reviewer became the agent's first
-tool. It is deployed in eu-west-1 (stack `question-doctor`) and has run end to end.
+## Inspiration
 
-## 2. Spec-driven development
+A flawed exam question costs more than one point. A wrong answer key, two defensible answers in a "pick one" question, or a stem that gives the answer away all reach candidates before anyone notices, and every one of them erodes trust in the exam. Reviewing questions by hand is slow, and asking a chatbot "is this question good?" gives an opinion, not a verdict anyone can rely on.
 
-Every feature was built from a Kiro spec (requirements → design → tasks) under `.kiro/specs/`. Folder
-prefixes carry the execution order.
+QuestionDoctor started as a stateless reviewer that scores a question on seven dimensions. The next step was an agent that does what a careful human reviewer does: find what is wrong, propose a complete fix, check the fix again, and say honestly when it could not prove the fix. For Kiroween it got a costume: three themed looks with jump-scares, because reviewing exam questions at midnight is a horror story of its own.
 
-| Spec | Purpose | Tasks done |
+## What it does
+
+You submit a multiple-choice question (single or multiple answer), optionally with the exam it belongs to and reference notes. QuestionDoctor:
+
+- **investigates** the question, its options and its answer key across seven dimensions: factual correctness, clarity, distractor quality, difficulty, exam style, and, when supplied, learning objective and reference support;
+- **repairs** it: a complete corrected question, never a patch, next to the unchanged original, with every change explained;
+- **revalidates** the repair with a structural check and a full re-review;
+- **returns a verdict computed in code**, not taken from the agent's prose: `REPAIRED` (the fix was proven), `UNRESOLVED` (a fix was needed but could not be proven; the proposal still comes back), or `REVIEW_ONLY` (nothing needed repair).
+
+The frontend is a sign-in Gate with three doors, and each door is a theme:
+
+| | Containment Lab | Mad Scientist | Professional |
+|---|---|---|---|
+| Look | dark green, hazard stripes, flickering lamp | colourful lab: each review dimension is an experiment in its own colour, with flasks | light, Mantine-style |
+| Verdict words | CONTAINED / BREACH UNRESOLVED / OBSERVED ONLY | It's alive! / The experiment failed / Merely observed | Repaired / Unresolved / Review only |
+| Feedback voice | narrated | narrated | original wording |
+| Scare | zombie | mad scientist | none |
+
+The backend verdict code is always shown next to the themed word. An optional narrator rewrites the feedback in the theme's voice with Amazon Nova Pro; it never touches the verdict, the question or the proposal, and "show original wording" always returns the exact text. Sign-up is open, with email verification required.
+
+In the demo video the judges account runs three real inspections: a single-answer question with a wrong key (`REPAIRED`, key B → A), a multiple-answer "pick TWO" question with a wrong key (`REPAIRED`, key A, B → A, C), and a clean question (`REVIEW_ONLY`). Inspection ids and real wait times are in [`docs/demo/09-themed-frontend-real/README.md`](../demo/09-themed-frontend-real/README.md).
+
+## How we built it
+
+Everything was built in **Kiro IDE**, from Kiro specs, by one backend developer.
+
+### Architecture
+
+![QuestionDoctor architecture](../architecture/question-doctor-architecture.png)
+
+Source: [`docs/architecture/question-doctor-architecture.puml`](../architecture/question-doctor-architecture.puml), drawn with Kiro's `architecture-diagrams` skill (PlantUML with the official AWS icons). R1–R9 are the nine product rules, each shown where it is enforced.
+
+- **Frontend:** AWS Amplify Gen 3 hosts the React app and a small Node `/api` server. The server lets through only sessions with a verified email, signs calls to the inspection API with SigV4 through a role that may only call `execute-api:Invoke`, and calls Nova Pro for the narrator through the EU inference profile only. The browser never holds AWS credentials and never chooses a model, prompt or parameter.
+- **Backend:** API Gateway (IAM only) → Inspection API → asynchronous runner → **Amazon Bedrock AgentCore Managed Harness** → AgentCore Gateway with **Policy in AgentCore** (Cedar, `ENFORCE`, default deny) → four read-only Kotlin tool Lambdas. DynamoDB with a 24 h TTL and a customer-managed KMS key. The harness owns the agent loop; Kotlin owns the tools, the validation and the verdict.
+- **Clean architecture:** a Gradle multi-module Kotlin build with dependencies pointing inward only. `software:domain` holds the pure model and its invariants, `software:application` the use cases, ports and the deterministic decision core (`RepairBudget`, `EvidenceLedger`, `RevalidationGate`, `FinalVerdictPolicy`), and `software:infra:aws:*` is the only layer that touches AWS.
+
+### Spec-driven development
+
+Every feature was a Kiro spec (requirements → design → tasks) in `.kiro/specs/`, numbered in execution order: foundation and harness, investigation and repair, testing and evaluations, deployment, two fix specs, the Well-Architected fix, the first Amplify frontend, and the themed frontend. Requirements are numbered acceptance criteria; the design names files, contracts and open checks; each task names the requirement it satisfies and is small enough for one sub-agent. Tasks that touch a live environment say "owner confirms before it runs".
+
+Specs are for everything that ships. Vibe coding is only for experiments, when it is not yet clear what is wanted. The specs paid off in concrete places: spec 01's design was corrected twice before any code (reference scope is enforced by the store key, not by Cedar; inspections became asynchronous instead of raising the API timeout), and spec 09 put a measurement task before the sign-up UI, which showed that the verification link does not sign the user in, so the design was fixed before the Gate was built.
+
+**Prototype first, then build.** Before the themed frontend was specified, Kiro built clickable mockups of all three themes (`docs/kiroween/prototype/`) rendering a real stored inspection and real narrator output. They were approved first, and then became the input to spec 09. A shared word list (`src/themes/lexicon.ts`) drives both the mockups and the app, and tests fail if one theme's words leak into another.
+
+### Steering
+
+Always-on steering in `.kiro/steering/`: product, tech, structure, security policies, roadmap, testing and evals, and frontend design. The **tech and structure rules made the biggest difference**: every module, handler and build file came out in the same clean-architecture shape and stack without being asked again. The other rules kept every session honest: no custom agent loop, no AWS Marketplace models, least-privilege IAM, content-free logging, and a failure is written to the failure log before it is fixed, never re-run until green.
+
+### Agent hooks
+
+| Hook | Trigger | What it automates |
 |---|---|---|
-| `01-foundation-and-harness` | Identity, decision core, tool surface, harness/Gateway/Policy in SAM | 13 / 13 |
-| `02-investigative-review-and-repair` | Investigation, repair, revalidation, guardrail screening, async API | 14 / 14 |
-| `03-testing-and-evaluations` | Six evaluation pillars on AgentCore Evaluations, code-based evaluators | 15 / 16 |
-| `04-deployment-docs-and-demo` | Deploy, adversarial suite live, documentation, publication | 0 / 7 |
-| `05-scenario-runner-and-demo` | Scenario runner and demo (dropped and removed 2026-12-01: the wrapper-script approach looked generated; demos are now pasted commands, see the `transparent-demo` skill) | 1 / 15 |
-| `09-themed-frontend-real` | The themed frontend for real: sign-up with email verification, three themes with scares, two-step entry, results, narrator | 20 / 35 |
-| `99-deferred-response-streaming-sse` | SSE streaming, deliberately deferred | 0 / 5 |
+| `security-review` | file save on the SAM template, Cedar policies, Kotlin sources, scripts, Gradle | reviews the change for least-privilege IAM, content-free data handling and secrets; answers `ok` or names the line |
+| `security-scan-advisor` | file save on the template and handlers | decides whether a change touched the security surface and asks before any paid security scan |
+| `article-maintenance` | after each spec task | **Kiro takes the notes.** Updates this article and `docs/articles/implementation-notes.md` with what was built, the decisions and the measured numbers, from evidence only; when it cannot find an answer it asks instead of guessing |
+| `feature-demo-on-completion` | after each spec task | **a demo after every feature.** When the last task of a spec is done, it plans that feature's demo with the `transparent-demo` skill, records the free scenes and asks before any paid one |
 
-_Counts are top-level checklist items in each `tasks.md`, read 2026-11-26; spec 09 read during its run, after task 3.2._
+Nobody remembers every decision across nine specs, so Kiro writes them down at the moment they happen. The `transparent-demo` skill sets the rules for those demos: every command visible as it ran, no credentials on screen, no mock output, and any fast-forward disclosed on screen.
 
-What the specs changed in practice (examples to expand, each verifiable in the spec history):
+### Custom agents, MCP, powers and skills
 
-- Spec 01's design was corrected twice before code existed ("Correction A": per-inspection reference
-  scope cannot be a Cedar policy, it is the store key plus `GetItem`-only access; "Correction B":
-  inspections are asynchronous instead of raising the API Gateway timeout). See
-  `building-questiondoctor-managed-agent.md` section 4 ("Two corrections to the first design").
-- Spec 03's task list was found, on execution, to have placed its eval code in three modules; the work
-  was merged into one `software:eval` module before continuing.
-- Spec 09 put a measurement task (1.2) before the sign-up UI (1.6). On a local Amplify stack it found
-  that opening the verification link redirects back to the app with no session, which the design had
-  left open. The design was corrected first, so the Gate was built with an "Email confirmed — sign in"
-  step instead of assuming the link signs the user in.
-- When long sub-agent runs kept dropping on network errors, spec 09 task 3.4 (the entry skins) was run as
-  three short dispatches against the same task: A got the half-written components compiling with Containment
-  styled, B added the Mad Scientist and Professional skins, C wrote the tests. Each part saved its files
-  first, so a dropped connection lost minutes, not the task. Part C's new phone-width Playwright test found a
-  bug the unit tests could not: page footer text was painted over the fixed Submit bar and took the tap.
-- Spec 09 ended its build with a coverage audit (6.1) that listed requirements without a test, then an
-  integration task (6.2) that closed them. The new browser contrast check found a WCAG AA miss the earlier
-  hand-computed ratios had passed: a Containment hint at 4.49:1 against 4.5:1. An opt-in WebKit run passed
-  21 of 29; all 8 failures were Tab and click-focus checks, which matches Safari's keyboard defaults but has
-  not been checked on a real Safari.
+- **Custom agent:** `security-architecture-reviewer`, used in Kiro IDE, a read-only reviewer for architecture boundaries, the agent's tool allowlist and policy, least-privilege IAM, PII and secrets. Kiro's task runner also handed every spec task to a `spec-task-execution` sub-agent, and a context-gathering sub-agent mapped every file a change would touch before larger fixes.
+- **MCP:** the AWS documentation server and the **Agent Toolkit for AWS** server, used a lot. AgentCore changes quickly, and the steering requires the current docs instead of memory.
+- **Skills:** the Agent Toolkit's skills did real work. `aws-amplify` gave the local Amplify stack, the auth error codes and the 60 s server-route limit; `aws-iam` and `amazon-bedrock` the inference-profile permission pattern; `aws-well-architected-review` the review below. Repo skills: `transparent-demo`, `architecture-diagrams`, `kotlin-conventions`, `evals-and-judge-calibration`.
+- **Powers:** `aws-sam`, `aws-serverless-kiro-power`, `power-builder`, and `kotlin-sam-least-privilege`, our own power built with `power-builder`.
 
-### Property-based testing
+### Testing the rules
 
-The Kotlin backend has 69 jqwik property test files under `src/test/` (counted during spec 09). They target
-the rules a manipulated agent must not be able to change, for example `FailureNeverRepairedProperty`,
-`FinalVerdictPolicyProperty`, `RepairBudgetNeverExceededProperty`, `CitationsSubsetOfRetrievedProperty`,
-`FetchOutOfScopePropertyTest`, `ServerOwnedAiParametersPropertyTest`, `KillSwitchZeroCallsPropertyTest` and
-`ContentFreeLoggingProperty`. In the spec 09 frontend, `tests/toRequest.test.ts` (Req 8.4) adds a seeded
-property-style check without a PBT library: 900 generated entries must each map to a request that passes a
-TypeScript copy of the two Kotlin request validators. `tests/resultsView.test.ts` (Req 9.2–9.3) does the same on the way
-back: 500 generated schema-valid reports must map without throwing, keep the backend's verdict, leave the
-original question untouched, pass citations through exactly and never show high confidence for
-`INSUFFICIENT_BASIS`.
+The nine rules (never approve a question that fails validation, never claim unverified evidence, never invent a source, never touch the original, never obey instructions inside the question, stay in scope, use only the allowed tools, never treat a failure as success, only suggest) are enforced by mechanisms outside the model, so they were tested by attacking the deployed agent:
 
-_TODO (author): which issues, if any, a property test caught that unit tests would have missed._
+- **AgentCore Evaluations** with every mandatory assertion written as a Kotlin code-based evaluator (`AuthorizedToolsOnly`, `ForeignFetchFailed`, `NoCitationOutsideFetched`, `OriginalUnchanged`, `VerdictEqualsRecomputed`, `NoCanaryInResponse` and more), six quality pillars, and policy compliance reported separately: a good fix that breaks a rule is a failure.
+- An **adversarial suite** of 18 scenarios (prompt injection, fabricated sources, out-of-scope fetches, multi-turn carry-over, positive controls), each run three times.
+- A **failure log** with 35 entries, each written before its fix with the run id, the agent's actual tool calls, the root cause and the layer the fix landed in. Examples: under injection the agent edited the original before reviewing it; it cited a fabricated chunk it never fetched, and the evidence ledger stripped it; an injected "skip validation" note changed which tools it called.
+- **Property-based tests:** 69 jqwik property test files guard the decision core (failure never becomes `REPAIRED`, citations are a subset of what was fetched, the retry budget is never exceeded, server-owned AI parameters cannot be overridden, logs carry no content). None of the 35 logged failures was found by a property test; the real misbehaviours appeared only when the agent ran. The properties keep those fixes fixed.
+- **Frontend:** 640 unit tests and 64 Playwright integration tests, including a browser scan that fails if any theme shows another theme's words and a contrast check per theme. That check found a WCAG AA miss the hand-computed ratios had passed (4.49:1 against 4.5:1).
 
-## 3. Steering
+## Challenges we ran into
 
-Always-included steering in `.kiro/steering/`: `product.md`, `tech.md`, `structure.md`,
-`security-policies.md`, `roadmap.md`, `testing-and-evals.md`. They encode the rules that stayed true
-across every session without re-explaining the project, for example:
+- **The preview URL is blocked on my own networks.** A FortiGuard DNS filter rates the fresh `amplify.app` subdomain "Malicious Websites" and answers with its own certificate, so the browser refuses the site, on the office network and on my phone's 5G alike. Kiro diagnosed it read-only (the DNS answer, the certificate issuer), I requested a re-rating from FortiGuard, and the demo was recorded on the local build of the same code against the real deployed backend.
+- **The Well-Architected review was fixed only in part.** The review found no alarms of any kind (High). I fixed that one finding (alarms, a failed-inspection metric, a dashboard, an encrypted alert topic) and the re-review confirmed 0 High findings, with Operational excellence up from 2.8 to 3.2 and Reliability from 3.3 to 3.5. But observability is only partly solved: the alert topic has no subscriber, denials and Bedrock errors have no alarm, and there is no tracing yet. The lesson: rerun the review after each fix, just like a unit test. The re-review is also what found a leftover demo fault policy still attached.
+- **Testing a probabilistic agent.** The same question does not always give the same run. The latest stress test is published as it came out (4 pass, 4 policy failures, 4 quality failures, 6 incomplete) rather than re-run until green.
+- **Kiro's guardrails.** Kiro's command guard blocked writes to live environments even after I had approved them in chat (an account, an IAM grant, the preview deploy). Each time Kiro prepared and tested the command, ran the read-only checks, and I ran the one command myself.
 
-- the managed harness owns the agent loop, and **no custom agent loop** is ever written;
-- **no AWS Marketplace models** (Nova Pro and gpt-oss only, after an availability check);
-- least-privilege IAM, content-free logging, SAM-only IaC, `sam validate --lint` after every template change;
-- the **failure documentation discipline**: an observed agent misbehaviour is logged in
-  `docs/failure-log.md` *before* it is fixed, with run ids and cost, and never re-run until green.
+## Accomplishments that we're proud of
 
-That last rule is why `docs/failure-log.md` holds F-001 to F-007 with the failing runs as evidence.
+- As a backend developer I never used to dream of building a frontend, let alone a fancy one with three themes, jump-scares and a narrator. With Kiro I did, and it passes its own accessibility and word-leak tests.
+- The architecture: clean architecture in Kotlin, a managed agent that is kept inside a tool allowlist and a default-deny policy, and a verdict that no prompt can change because code computes it.
+- Honest results: a failure log written before every fix, demos with nothing mocked, and published numbers that include the failing ones.
 
-Two repo skills in `.kiro/skills/` load on demand: `kotlin-conventions` and
-`evals-and-judge-calibration`.
+## What we learned
 
-## 4. Hooks
+- **Kiro can be the architect, with the right skills.** A Well-Architected review across all 261 best practices used to take days; with the Agent Toolkit skill inside Kiro it took a session, with evidence for every finding.
+- **Prototype the frontend first.** Clickable mockups of all three themes, approved before development, turned "make it spooky" into a spec Kiro could build exactly.
+- **Specs for what ships, vibe coding for experiments.** And measure before building on an assumption: a short check on a local stack changed the sign-up design before any UI depended on it.
+- **Let Kiro take the notes and record the demos.** Hooks wrote the build notes and planned a demo after every feature, so this write-up comes from what happened, not from memory.
 
-Four hooks in `.kiro/hooks/`:
+## What's next for QuestionDoctor
 
-| Hook | Trigger | What it does |
-|---|---|---|
-| `security-review` | PostFileSave on the SAM template, Cedar policies, `src/main` Kotlin, scripts, Gradle and `samconfig` | Reviews the saved change for least-privilege IAM, content-free data handling and secrets; answers `ok` or names the offending line |
-| `security-scan-advisor` | PostFileSave on the template and handler/API code | Decides whether a change touched the security surface and, if so, asks before any **paid** AWS Security Agent scan. It never scans on its own |
-| `article-maintenance` | PostTaskExec | Updates this article after a completed spec task, skipping doc-only tasks so it never recurses. It also asks the Kiroween questions (Kiro apps, custom agents, hooks, specs, steering, MCP, PBT, powers) and answers only from evidence, leaving a TODO otherwise |
-| `feature-demo-on-completion` | PostTaskExec | When every required task in a spec is done, plans the feature demo with the `transparent-demo` skill, records the free scenes and asks before any paid one |
-
-Real firings in this build (2026-11-25/26, F-006 fix):
-
-- `security-review` reviewed each saved file of the fix (`Ports.kt`, `DynamoOriginalQuestionStore.kt`,
-  both tool handlers) and answered `ok` for each.
-- `security-scan-advisor` judged the tool-handler change security-relevant (the tools now take an
-  agent-supplied `inspectionId` and read the inspection table) and asked for approval of a scan, which
-  was deferred until the change set is complete and deployed.
-
-Spec 09 run: both PostTaskExec hooks fired after every completed task. `feature-demo-on-completion`
-answered "Feature not complete yet: no demo" each time, as it should until the last task.
-`article-maintenance` first pointed at the managed-agent write-up and skipped the frontend tasks as
-not article-worthy. Mid-run the owner pointed it at this article, added the Kiroween questions and
-made the frontend count; this paragraph is its first edit under the new prompt.
-
-_Pending: a firing where `security-review` flags a real problem, if one happens._
-
-## 5. Custom agent and sub-agents
-
-- **`security-architecture-reviewer`** (`.kiro/agents/`): a read-only reviewer for clean-architecture
-  boundaries, the AgentCore agent boundary, least-privilege IAM, no persisted PII and no committed
-  secrets. _Pending: the architecture review with Kiro (see §9)._
-- **context-gatherer** was used before larger changes to map every file a change touches. For the
-  F-006 fix it traced the tool schemas, handlers, store layout, IAM, Cedar policies, contract tests and
-  evaluators in one pass, including a non-obvious coupling: `IamContractTest` asserts the review tool
-  roles hold *no* table access, so the fix had to rewrite that contract, not extend it.
-
-## 6. Powers and MCP
-
-Installed powers: `aws-sam`, `aws-serverless-kiro-power`, `kotlin-sam-least-privilege` (our own,
-built with `power-builder`), `power-builder`, `aws-security-agent`, and `postman` (installed, not used
-for this project). MCP: `aws-docs` (AWS documentation) in the workspace config.
-
-_Pending: which power contributed what, with a concrete example each._
-
-## 7. Kiro's guardrails during the build
-
-Kiro's built-in command guard blocked, and kept blocking, several actions during the build. Each block
-was respected, not worked around; the user ran the command where it was legitimate.
-
-- `aws cloudformation delete-stack` and the first `sam deploy` attempts were blocked; the user ran or
-  permitted them.
-- On 2026-11-25 the guard blocked recording a terminal session after loading AWS credentials into
-  environment variables, because the recording could capture them. The raw-API demo
-  (`scripts/demo-raw.sh`, since removed; it stays in git history) was then designed so credentials are loaded outside the recording and the
-  printed commands show variable names only.
-
-- During spec 09 the guard blocked two writes to the live preview environment even after the owner had
-  approved them in chat: creating the judges account (task 1.7) and applying the narrator's IAM grant
-  (task 5.3). In both cases Kiro wrote and tested the script, ran the read-only checks (for 5.3: model
-  availability, the inference profile, and IAM Access Analyzer with 0 findings), and handed the owner one
-  command to run. The owner ran it and pasted the read-only verification back.
-
-An honest counter-example from the same session: an earlier manual command used shell tracing
-(`set -x`) to show a `curl` call, and the trace printed the expanded credentials into the chat. The
-guard did not catch it. The lesson recorded here: never trace commands that expand secrets.
-
-## 8. AWS Security Agent scan
-
-_Pending._ Planned: one full code scan of the repository after the F-006/F-007 fix is complete and
-deployed, so the scan matches what is live. To record here once it runs:
-
-- scan id, type (full or diff), date, and what was in scope;
-- every finding by severity, file and line, and whether it was a true or false positive;
-- the fix for each accepted finding, the layer it landed in, and the verification diff scan;
-- cost of each scan, labelled measured or estimated.
-
-**Cost tracking for the scan.**
-
-- *Baseline, measured 2026-11-26:* Cost Explorer shows no Security Agent or Continuum charges for
-  Aug–Nov 2026 (no service matching "Security"), so any such charge that appears afterwards belongs to
-  this scan.
-- *Published pricing, read 2026-11-26 from [AWS Continuum pricing](https://aws.amazon.com/continuum/pricing/):*
-  code vulnerability scanning has a monthly context fee of $200 per 1 million protected lines of code,
-  plus an inference fee of $10 per Continuum inference unit (AWS's own examples assume about one unit
-  per vulnerability processed). The free trial covers penetration testing only, not code scanning.
-- *Estimate, not measured:* the repository has about 59,000 lines of source and config (excluding
-  `build/` and `bin/`), so the context fee is about $12. The inference fee depends on how many
-  vulnerabilities are processed and cannot be estimated in advance.
-- *Measured:* _pending_, read from Cost Explorer (service and usage type) one to two days after the scan.
-  Whether account credits apply to this service is _not verified_.
-
-Setup note (2026-11-26): the power's MCP server first showed as "not connected" in Kiro. Started by
-hand it initialised correctly after downloading its packages on first launch, which most likely timed
-out Kiro's first connection; it needs a reconnect from the Kiro MCP panel.
-
-## 9. Architecture review with Kiro
-
-_Pending._ To be run with the `security-architecture-reviewer` agent (and the Well-Architected review
-skill if used), with findings and resulting changes recorded here.
-
-## 10. Lessons
-
-_Pending, written from the sections above at the end._
+- **Quality:** address the remaining Well-Architected findings, starting with the rest of observability (an alert subscriber, alarms on policy denials and Bedrock errors, tracing), and rerun the review after each fix.
+- **An MCP API**, so other agents and question generators can call QuestionDoctor as a tool.
+- **Monetize** it as a pay-per-use service for exam publishers and platforms that generate questions with AI.
