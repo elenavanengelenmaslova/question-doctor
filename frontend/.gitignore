@@ -1,0 +1,16 @@
+node_modules/
+dist/
+server-dist/
+/.amplify/
+amplify.local.json
+.secrets/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+blob-report/
+artifacts/
+e2e/.auth/
+
+/amplify.local.json

@@ -1,0 +1,7 @@
+{
+ "_provenance": "Contract-shaped fixture (not a recorded run): an inspection that ran and FAILED, per docs/api/openapi.yaml InspectionStatusResponse.",
+ "inspectionId": "failedFixture-abcdefghijklmnopq",
+ "status": "FAILED",
+ "failureReason": "TIMEOUT",
+ "stopReason": "TIMEOUT"
+}

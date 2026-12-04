@@ -1,0 +1,284 @@
+/*
+ * The scare overlay (task 2.3; prototypes: containment-flow.html, mad-scientist-flow.html).
+ * It lives outside the themed shell (.app), so no theme rule reaches it, and its colours are fixed.
+ * Every phase is driven by `data-phase` (set by ScareOverlay.tsx on the prototypes' timings) with
+ * keyframe animations that keep their end state, so a phase change never jumps back.
+ * Under prefers-reduced-motion the overlay is never rendered (ScareOverlay.tsx).
+ */
+.scare {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  cursor: pointer;
+  background: transparent;
+}
+.scare-blackout,
+.scare-redflash,
+.scare-glow,
+.scare-zap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Black from the very first frame: the theme is applied under it. */
+.scare-blackout {
+  background: #000;
+  opacity: 1;
+}
+.scare-redflash {
+  background: radial-gradient(circle at 50% 55%, rgba(255, 40, 20, 0.4), transparent 65%);
+  opacity: 0;
+}
+.scare-glow {
+  background: radial-gradient(circle at 60% 70%, rgba(255, 62, 207, 0.35), transparent 60%);
+  opacity: 0;
+}
+.scare-zap {
+  background: radial-gradient(circle at 50% 50%, #fff 0 22%, #e4d4ff 40%, #9a6bff 75%, #5a2fc0 100%);
+  opacity: 0;
+}
+.scare-breach {
+  position: absolute;
+  top: 42%;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  color: #ff3b2f;
+  font:
+    800 clamp(22px, 3vw, 42px) ui-monospace,
+    Menlo,
+    monospace;
+  letter-spacing: 8px;
+  text-shadow: 0 0 18px rgba(255, 59, 47, 0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+/* The clips are on black; a soft elliptical mask cuts them out of the frame. */
+.scare-clip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100vh, 100vw);
+  height: min(100vh, 100vw);
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 62%, transparent 100%);
+}
+.scare[data-kind="zombie"] .scare-clip {
+  filter: contrast(1.12) brightness(1.15) saturate(1.1);
+}
+.scare[data-kind="scientist"] .scare-clip {
+  filter: contrast(1.08) saturate(1.15);
+}
+/* Readable over black and over the white lightning flash (white on a dark pill, about 12:1). */
+.scare-skip {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #e6e6e6;
+  font:
+    13px/1.3 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+.scare-skip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---------- Containment Lab: the zombie ---------- */
+.scare[data-kind="zombie"][data-phase="breach"] .scare-breach {
+  animation: scare-flicker 420ms linear forwards;
+}
+.scare[data-kind="zombie"][data-phase="lunge"] .scare-blackout {
+  animation: scare-dip 120ms linear forwards;
+}
+.scare[data-kind="zombie"][data-phase="lunge"] .scare-redflash {
+  animation: scare-redflash 450ms linear forwards;
+}
+.scare[data-kind="zombie"][data-phase="lunge"] .scare-clip {
+  animation: scare-zombie-in 420ms cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+/* The zombie, the dark and the red light fade out together in one step (no blink). */
+.scare[data-kind="zombie"][data-phase="fade"] .scare-blackout {
+  animation: scare-out-07 500ms ease-in-out forwards;
+}
+.scare[data-kind="zombie"][data-phase="fade"] .scare-redflash {
+  animation: scare-out-035 500ms ease-in-out forwards;
+}
+.scare[data-kind="zombie"][data-phase="fade"] .scare-clip {
+  animation: scare-zombie-out 500ms ease-in-out forwards;
+}
+/* The screen behind shakes while the zombie lunges (seen through the dimmed dark). */
+body.scare-shake > :not(.scare-host) {
+  animation: scare-shake 0.3s linear 3;
+}
+
+/* ---------- Mad Scientist: the scientist and the lightning ---------- */
+.scare[data-kind="scientist"][data-phase="lunge"] .scare-glow {
+  animation: scare-glow 4000ms linear forwards;
+}
+.scare[data-kind="scientist"][data-phase="lunge"] .scare-clip,
+.scare[data-kind="scientist"][data-phase="zap"] .scare-clip {
+  opacity: 1;
+  animation: scare-push-in calc(var(--scare-clip-ms, 4042ms) - 250ms) cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+.scare[data-kind="scientist"][data-phase="zap"] .scare-glow {
+  opacity: 0.6;
+}
+.scare[data-kind="scientist"][data-phase="zap"] .scare-zap {
+  animation: scare-in 90ms linear forwards;
+}
+.scare[data-kind="scientist"][data-phase="flash"] .scare-zap {
+  opacity: 1;
+}
+.scare[data-kind="scientist"][data-phase="flash"] .scare-blackout,
+.scare[data-kind="scientist"][data-phase="fade"] .scare-blackout {
+  opacity: 0;
+}
+.scare[data-kind="scientist"][data-phase="fade"] .scare-zap {
+  animation: scare-zap-out 650ms ease-out forwards;
+}
+
+@keyframes scare-flicker {
+  0% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes scare-dip {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+@keyframes scare-redflash {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.35;
+  }
+}
+@keyframes scare-zombie-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(30vw, 22vh) rotate(-18deg) scale(0.32);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(12vw, 6vh) rotate(-8deg) scale(0.64);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes scare-zombie-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+@keyframes scare-out-07 {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes scare-out-035 {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes scare-shake {
+  20% {
+    transform: translate(-14px, 8px);
+  }
+  40% {
+    transform: translate(12px, -10px);
+  }
+  60% {
+    transform: translate(-10px, -6px);
+  }
+  80% {
+    transform: translate(8px, 10px);
+  }
+}
+@keyframes scare-glow {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+@keyframes scare-push-in {
+  0% {
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  25% {
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+@keyframes scare-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scare-zap-out {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.3;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
+}

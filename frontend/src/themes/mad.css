@@ -1,0 +1,341 @@
+/*
+ * Mad Scientist (docs/kiroween/prototype/mad-scientist-flow.html): colourful lab after midnight,
+ * chalk formulas on the wall, lightning, a shelf of flasks, a live wire under the top bar.
+ * Fonts: Creepster (titles), Special Elite (typewriter labels), Nunito (body), see fonts.css.
+ * Scoped to the signed-in shell (.app); the Gate keeps its own look.
+ *
+ * Contrast (WCAG AA, sRGB formula, on the card #241434, the lighter end of its gradient):
+ *  text #f4ecff 14.9:1 · muted #a996c4 6.4:1 · hint #9d8abd 5.6:1 (prototype #8571a3 was 4.0:1)
+ *  label #d7c9ee 11.0:1 · lime #9dff3a 13.7:1 · cyan #29e7ff 11.4:1 · magenta #ff3ecf 5.6:1
+ *  orange #ff9a1f 8.1:1 · bad #ff5d7a 5.8:1 · unknown #b9a9d6 8.8:1 (on #150b20)
+ *  primary button #170b22 on lime 15.2:1 / on cyan 12.6:1
+ *  theme switch "on": white on #c21f9a 5.3:1 / #7a4fd6 5.4:1 (prototype magenta→violet was 3.1:1)
+ *  non-text: field border #7a5fa3 3.7:1 on the field (prototype #4a3166 was 1.8:1),
+ *  focus ring #29e7ff 12.9:1 on a field, 11.4:1 on the card
+ */
+[data-theme="mad"] {
+  --page-bg: #150b22;
+  --bg-elev: linear-gradient(180deg, rgba(36, 20, 52, 0.96), rgba(26, 14, 38, 0.96));
+  --bg-inset: #150b20;
+  --bg-field: #12091c;
+  --border: #3b2652;
+  --border-field: #7a5fa3;
+  --border-button: #7a5fa3;
+  --text: #f4ecff;
+  --text-soft: #dcd0ef;
+  --text-muted: #a996c4;
+  --text-hint: #9d8abd;
+  --label: #d7c9ee;
+  --accent: #9dff3a;
+  --accent-ink: #170b22;
+  --accent-2: #ff3ecf;
+  --focus: #29e7ff;
+  --link: #29e7ff;
+  --ok: #9dff3a;
+  --warn: #ff9a1f;
+  --bad: #ff5d7a;
+  --unknown: #b9a9d6;
+  --ok-bg: rgba(157, 255, 58, 0.08);
+  --warn-bg: rgba(255, 154, 31, 0.08);
+  --bad-bg: rgba(255, 93, 122, 0.1);
+  --unknown-bg: transparent;
+  --added-bg: rgba(157, 255, 58, 0.18);
+  --removed-bg: rgba(255, 93, 122, 0.22);
+  /* the seven experiment colours, one per review dimension (used by the skins, tasks 3.4/4.3) */
+  --lime: #9dff3a;
+  --cyan: #29e7ff;
+  --magenta: #ff3ecf;
+  --orange: #ff9a1f;
+  --violet: #a77bff;
+  --yellow: #ffe14a;
+  --teal: #2fffc1;
+  --bolt: #e9dcff;
+  --font-title: "Creepster", "Chiller", fantasy;
+  --font-type: "Special Elite", "Courier New", monospace;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-head: var(--font-title);
+  --font-label: var(--font-type);
+  --font-mono: var(--font-type);
+  --radius: 12px;
+  --radius-panel: 18px;
+  --radius-button: 999px;
+  --radius-pill: 999px;
+  --topbar-bg: rgba(21, 11, 34, 0.92);
+  --topbar-border: #3b2652;
+  --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+/* the wall: coloured glows and faint brick lines */
+[data-theme="mad"] body {
+  background:
+    radial-gradient(ellipse 40% 30% at 12% 18%, rgba(157, 255, 58, 0.1), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 88% 22%, rgba(255, 62, 207, 0.12), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 110%, rgba(41, 231, 255, 0.12), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 46px), var(--page-bg);
+  background-attachment: fixed;
+}
+
+/* Decorations are background images on fixed pseudo-elements: no text node, nothing for a screen
+   reader, no extra markup. Chalk formulas (behind everything), lightning left and right, the shelf. */
+[data-theme="mad"] .app::before,
+[data-theme="mad"] .app::after,
+[data-theme="mad"] .app > main::before,
+[data-theme="mad"] .app > main::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+}
+[data-theme="mad"] .app::before {
+  inset: 0;
+  z-index: 0;
+  opacity: 0.09;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1440' height='900'><g fill='white' font-family='Special Elite, Courier New, monospace' font-size='22'><text x='86' y='198' transform='rotate(-6 86 198)'>∂Q/∂t = ψ · ☠</text><text x='893' y='126' transform='rotate(-6 893 126)'>E = mc² + ¾ ⚡</text><text x='432' y='648' transform='rotate(-6 432 648)'>H₂SO₄ + ? → !!!</text><text x='1066' y='540' transform='rotate(-6 1066 540)'>∫ distractor · dx</text><text x='173' y='432' transform='rotate(-6 173 432)'>Σ (pass) ≥ 5</text></g></svg>")
+    center top / 1440px 900px no-repeat;
+}
+[data-theme="mad"] .app::after,
+[data-theme="mad"] .app > main::after {
+  top: 0;
+  width: 120px;
+  height: 340px;
+  z-index: 0;
+  opacity: 0;
+  filter: drop-shadow(0 0 12px var(--bolt));
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 340'><path d='M70 0 L30 150 L62 150 L20 340 L100 120 L64 120 L96 0 Z' fill='%23e9dcff'/></svg>")
+    center / contain no-repeat;
+  animation: qd-strike 7s infinite;
+}
+[data-theme="mad"] .app::after {
+  left: 3%;
+}
+[data-theme="mad"] .app > main::after {
+  right: 4%;
+  z-index: -1;
+  transform: scaleX(-1);
+  animation-delay: 3.3s;
+}
+@keyframes qd-strike {
+  0%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  91% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.2;
+  }
+  93% {
+    opacity: 0.9;
+  }
+  95% {
+    opacity: 0;
+  }
+}
+/* the shelf with a row of coloured flasks */
+[data-theme="mad"] .app > main::before {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  z-index: -1;
+  opacity: 0.45;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='882' height='84' viewBox='0 0 882 84'><defs><path id='f' d='M24 4h14v24l20 42a8 8 0 0 1-7 12H11a8 8 0 0 1-7-12l20-42z'/></defs><g stroke='rgba(255,255,255,.55)' stroke-width='1.5' fill-opacity='.75'><use href='%23f' x='32' fill='%239dff3a'/><use href='%23f' x='158' fill='%2329e7ff'/><use href='%23f' x='284' fill='%23ff3ecf'/><use href='%23f' x='410' fill='%23ff9a1f'/><use href='%23f' x='536' fill='%23a77bff'/><use href='%23f' x='662' fill='%23ffe14a'/><use href='%23f' x='788' fill='%232fffc1'/></g></svg>")
+      left 4vw bottom 22px / 630px 60px repeat-x,
+    linear-gradient(transparent 0 84%, #2b1a14 84% 90%, #120a08 90%);
+}
+
+/* top bar: blurred glass, brand in Creepster, a live wire underneath */
+[data-theme="mad"] .app-header {
+  min-height: 64px;
+  backdrop-filter: blur(6px);
+}
+[data-theme="mad"] .app-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--lime),
+    var(--cyan),
+    var(--magenta),
+    var(--orange),
+    var(--violet),
+    var(--lime)
+  );
+  background-size: 200% 100%;
+  animation: qd-current 4s linear infinite;
+}
+@keyframes qd-current {
+  to {
+    background-position: 200% 0;
+  }
+}
+[data-theme="mad"] .brand-mark {
+  display: none;
+}
+[data-theme="mad"] .brand h1 {
+  font: 400 32px var(--font-title);
+  letter-spacing: 2px;
+  color: var(--lime);
+  text-shadow: 0 0 14px rgba(157, 255, 58, 0.55);
+}
+[data-theme="mad"] .brand p {
+  font: 14px var(--font-type);
+  color: var(--text-muted);
+}
+[data-theme="mad"] .theme-switcher {
+  border-radius: 999px;
+  padding: 3px;
+  background: #0f0818;
+  border: 1px solid var(--border);
+}
+[data-theme="mad"] .theme-switcher button {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: 700 12px var(--font-body);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+[data-theme="mad"] .theme-switcher button[aria-pressed="true"] {
+  background: linear-gradient(90deg, #c21f9a, #7a4fd6);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 62, 207, 0.5);
+}
+
+/* the cards */
+[data-theme="mad"] .panel {
+  padding: 28px 32px;
+}
+[data-theme="mad"] .app h2 {
+  font: 400 40px var(--font-title);
+  letter-spacing: 2px;
+  color: var(--magenta);
+  text-shadow: 0 0 18px rgba(255, 62, 207, 0.5);
+  margin-bottom: 4px;
+}
+[data-theme="mad"] .app h3 {
+  font: 900 16px var(--font-body);
+}
+[data-theme="mad"] .app label,
+[data-theme="mad"] .app legend {
+  font: 15px var(--font-type);
+  color: var(--label);
+}
+[data-theme="mad"] .app fieldset {
+  border-radius: 14px;
+}
+[data-theme="mad"] .app details > summary {
+  font: 15px var(--font-type);
+  color: var(--link);
+}
+
+/* buttons: pills; the primary one is the charged lime-to-cyan tube */
+[data-theme="mad"] .app button {
+  font: 900 15px var(--font-body);
+}
+[data-theme="mad"] .app .button-primary {
+  border: none;
+  padding: 13px 22px;
+  color: var(--accent-ink);
+  background: linear-gradient(90deg, var(--lime), var(--cyan));
+  box-shadow: 0 0 22px rgba(157, 255, 58, 0.45);
+}
+[data-theme="mad"] .app .button-small {
+  font-size: 13px;
+}
+
+/* badges and the verdict */
+[data-theme="mad"] .app .badge {
+  font: 900 11px var(--font-body);
+  letter-spacing: 0.6px;
+  padding: 3px 9px;
+}
+[data-theme="mad"] .verdict {
+  border: 1px solid #5a3d7c;
+  border-left: 6px solid var(--verdict-colour);
+  background:
+    radial-gradient(
+      ellipse at 20% 50%,
+      color-mix(in srgb, var(--verdict-colour) 18%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(ellipse at 90% 0%, rgba(255, 62, 207, 0.22), transparent 55%), #1a0e26;
+}
+[data-theme="mad"] .verdict-word {
+  font: 400 clamp(54px, 7vw, 88px) var(--font-title);
+  line-height: 1;
+  color: var(--verdict-colour);
+  text-shadow:
+    0 0 20px color-mix(in srgb, var(--verdict-colour) 80%, transparent),
+    0 0 60px color-mix(in srgb, var(--verdict-colour) 40%, transparent);
+  animation:
+    qd-zap 3s infinite,
+    qd-stamp-mad 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes qd-zap {
+  0%,
+  86%,
+  100% {
+    filter: none;
+  }
+  88% {
+    filter: brightness(1.8);
+  }
+  90% {
+    filter: brightness(0.7);
+  }
+  92% {
+    filter: brightness(1.5);
+  }
+}
+@keyframes qd-stamp-mad {
+  from {
+    transform: scale(1.5) rotate(-4deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+[data-theme="mad"] .stage {
+  border-radius: 999px;
+}
+[data-theme="mad"] .stage[data-state="active"] {
+  border-color: var(--magenta);
+  box-shadow: 0 0 14px rgba(255, 62, 207, 0.35);
+}
+[data-theme="mad"] .progress-bar > span {
+  background: linear-gradient(90deg, var(--lime), var(--cyan), var(--magenta));
+}
+
+@media (max-width: 760px) {
+  [data-theme="mad"] .app::after,
+  [data-theme="mad"] .app > main::after {
+    display: none;
+  }
+  [data-theme="mad"] .app > main::before {
+    opacity: 0.25;
+  }
+  [data-theme="mad"] .brand h1 {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  [data-theme="mad"] .theme-switcher button {
+    padding: 5px 7px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  [data-theme="mad"] .panel {
+    padding: 20px 16px;
+  }
+  [data-theme="mad"] .app h2 {
+    font-size: 32px;
+  }
+}

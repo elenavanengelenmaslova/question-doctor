@@ -5,8 +5,7 @@ inclusion: always
 # QuestionDoctor — Project Structure
 
 Mirrors the clean-architecture, capability-organised layout of
-[MockNest Serverless](../../../mocknest-serverless-recovered) and
-[Examspresso](../../../examspresso).
+the author's earlier Kotlin serverless projects.
 
 ## Gradle Multi-Module Layout (Stage 1 target)
 
@@ -15,7 +14,7 @@ question-doctor/
 ├── software/                          # Business logic and application code
 │   ├── domain/                        # Pure review model and rules
 │   │   └── src/main/kotlin/nl/vintik/questiondoctor/domain/
-│   ├── application/                   # Use cases, ports, (Stage 2+) Koog strategies
+│   ├── application/                   # Use cases, ports, deterministic agent decision core
 │   │   └── src/main/kotlin/nl/vintik/questiondoctor/application/
 │   └── infra/
 │       └── aws/
@@ -71,7 +70,10 @@ Contains the domain types from `product.md` and the honesty/consistency rules (e
 ### software:application
 Use cases and ports. `ReviewQuestionUseCase` orchestrates the per-dimension review: it always runs the
 five general dimensions and conditionally runs objective-alignment and reference-support when the
-`ExamContext` supplies the relevant material. Depends on domain, coroutines (and Koog from Stage 2).
+`ExamContext` supplies the relevant material. Depends on domain and coroutines only — **no agent
+framework**. Also holds the deterministic agent decision core (repair decision, retry budget,
+revalidation gate, evidence ledger, review scope, final verdict): pure Kotlin that
+computes mandatory outcomes from tool results so no prompt can talk its way past them.
 
 ### software:infra:aws:core
 Shared AWS infrastructure: Bedrock client config, Koin modules binding ports to implementations,

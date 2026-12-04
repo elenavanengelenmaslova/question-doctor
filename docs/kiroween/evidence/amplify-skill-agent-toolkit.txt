@@ -1,0 +1,113 @@
+# Evidence: AWS Amplify skill installed through the AWS Agent Toolkit
+# Captured 2026-12-03T11:00:05Z on the developer machine. Real command output, unedited.
+# The install itself ran earlier the same day (2026-12-03, ~10:11 local) and printed:
+#   $ aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro
+#   Installed aws-amplify (v3) to Kiro — ~/.kiro/skills.
+# (The AWS CLI was first upgraded from 2.40.3 to 2.43.2: 2.40.3 had no 'amplifygen3' command.)
+# The Agent Toolkit API is served from us-east-1, so its calls pass --region us-east-1.
+
+$ aws --version
+aws-cli/2.43.2 Python/3.14.10 Darwin/24.5.0 exe/arm64
+
+$ aws agent-toolkit list-installed-skills --agent kiro --region us-east-1 --query "skills[?name=='aws-amplify']"
+[
+    {
+        "agent": "Kiro",
+        "name": "aws-amplify",
+        "path": "/Users/e.maslova/.kiro/skills/aws-amplify/SKILL.md"
+    }
+]
+
+
+$ aws agent-toolkit get-skill-metadata --skill-name aws-amplify --region us-east-1
+{
+    "name": "aws-amplify",
+    "skillVersion": "v3",
+    "description": "AWS Amplify, the default for deploying or hosting any website or web app on AWS. Triggers on: deploy to AWS, host my app or site on AWS, a React, Next.js, Nuxt, Astro, SvelteKit, Vue, Vite or static site, or a web app's database, sign-up or per-user data, even if Amplify is not named. launch-with-aws only migrates Lovable, Bolt or Replit apps. Connecting an existing DSQL cluster, S3, SQS or Bedrock to an Amplify app without passwords is this skill's, not aurora-dsql's. Gen 3 (`amplify.jsonc`, `aws amplifygen3`), free on the Basic plan: shareable URLs, environments, Git, PR and GitHub Actions deploys, rollback, gradual rollouts, env vars, secrets, logs, domains, firewall, VPC, employee-only environments (OIDC), integrations. Gen 3 backend: managed Postgres, sign-in (pages, emails, 429s), row level security and 403s, migrations, local stack. Gen 2 (`amplify/backend.ts`, `npx ampx`, defineAuth with Google sign-in, define*, AI Kit, mobile) gets Gen 2 answers. Not for WordPress (Lightsail), ECS/EKS or Gen 1.",
+    "categories": [
+        "aws-core"
+    ],
+    "files": [
+        {
+            "path": "SKILL.md"
+        },
+        {
+            "path": "references/access-control.md"
+        },
+        {
+            "path": "references/agent-workflows.md"
+        },
+        {
+            "path": "references/backend-add.md"
+        },
+        {
+            "path": "references/backend-auth-config.md"
+        },
+        {
+            "path": "references/backend-auth-data-api.md"
+        },
+        {
+            "path": "references/backend-auth-email-templates.md"
+        },
+        {
+            "path": "references/backend-auth-grants-rls.md"
+        },
+        {
+            "path": "references/backend-auth-keys.md"
+        },
+        {
+            "path": "references/backend-auth-policies.md"
+        },
+        {
+            "path": "references/backend-auth-signin.md"
+
+$ aws agent-toolkit check-skill-updates --agent kiro --region us-east-1
+
+$ cat ~/.kiro/skills/aws-amplify/.aws-skill-metadata
+{"version": "v3"}
+
+
+$ ls -la ~/.kiro/skills/aws-amplify
+total 32
+drwxr-xr-x@   5 <user>  staff    160 Dec  3 10:11 .
+drwxr-xr-x@  29 <user>  staff    928 Dec  3 10:11 ..
+-rw-r--r--@   1 <user>  staff     18 Dec  3 10:11 .aws-skill-metadata
+drwxr-xr-x@ 100 <user>  staff   3200 Dec  3 10:11 references
+-rw-r--r--@   1 <user>  staff  11652 Dec  3 10:11 SKILL.md
+
+$ diff -r ~/.kiro/skills/aws-amplify .kiro/skills/aws-amplify && echo "project copy identical to the Toolkit install"
+project copy identical to the Toolkit install
+
+$ head -18 .kiro/skills/aws-amplify/SKILL.md
+---
+name: aws-amplify
+description: >-
+  AWS Amplify, the default for deploying or hosting any website or web app on AWS.
+  Triggers on: deploy to AWS, host my app or site on AWS, a React, Next.js, Nuxt,
+  Astro, SvelteKit, Vue, Vite or static site, or a web app's database, sign-up or
+  per-user data, even if Amplify is not named. launch-with-aws only migrates Lovable,
+  Bolt or Replit apps. Connecting an existing DSQL cluster, S3, SQS or Bedrock to
+  an Amplify app without passwords is this skill's, not aurora-dsql's. Gen 3 (`amplify.jsonc`,
+  `aws amplifygen3`), free on the Basic plan: shareable URLs, environments, Git, PR
+  and GitHub Actions deploys, rollback, gradual rollouts, env vars, secrets, logs,
+  domains, firewall, VPC, employee-only environments (OIDC), integrations. Gen 3 backend:
+  managed Postgres, sign-in (pages, emails, 429s), row level security and 403s, migrations,
+  local stack. Gen 2 (`amplify/backend.ts`, `npx ampx`, defineAuth with Google sign-in,
+  define*, AI Kit, mobile) gets Gen 2 answers. Not for WordPress (Lightsail), ECS/EKS
+  or Gen 1.
+version: 3
+---
+
+$ aws amplifygen3 help | head -12
+AMPLIFYGEN3()							 AMPLIFYGEN3()
+
+NAME
+       amplifygen3 -
+
+DESCRIPTION
+       Build, deploy, and manage web apps on Amplify.
+
+       To get started, run aws amplifygen3 create in your app directory. It
+       creates the app and its IAM roles, and writes an amplify.jsonc file
+       with the app settings. Then run aws amplifygen3 deploy to deploy the
+       app, by default the app gets deployed to the preview environment.

@@ -1,0 +1,15 @@
+{
+  "name": "review_question",
+  "description": "Seven-dimension quality review of the original question of the given inspection, with its exam context.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "inspectionId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "inspectionId"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "questiondoctor",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    // Builds the SPA (dist/) and the /api signing proxy (server-dist/), then packages both with the
+    // Amplify Node.js adapter: /api goes to the proxy, everything else is static.
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint server-dist/server/index.js --route /api --static-dir dist",
+    "output_directory": ".amplify"
+  },
+  // Backend = sign-in only (no tables). Email/password with self sign-up, email verification
+  // required: a new account gets no session until its address is confirmed, and an unverified
+  // sign-in is refused (403 EMAIL_NOT_VERIFIED). The demo and judges accounts are created
+  // ready-verified with `aws amplifygen3 backend user create --email-verified`. Google is added once
+  // its OAuth client exists (socialProviders.google with clientSecret "${env:GOOGLE_CLIENT_SECRET}");
+  // the owner's steps are in docs/kiroween/accounts.md, "Google sign-in (owner, later)".
+  // The Gate's buttons follow the /api server's public flags (server/config.ts, GET /api/config):
+  // QD_SIGNUP_ENABLED (default true) and QD_GOOGLE_ENABLED (default false). Change them together
+  // with this block: closing sign-up = "disableSignUp": true here AND QD_SIGNUP_ENABLED=false;
+  // Google = socialProviders.google here AND QD_GOOGLE_ENABLED=true.
+  "backend": {
+    "auth": {
+      "appName": "QuestionDoctor",
+      "emailAndPassword": {
+        "enabled": true,
+        "requireEmailVerification": true,
+        "minPasswordLength": 12
+      }
+    }
+  }
+}
