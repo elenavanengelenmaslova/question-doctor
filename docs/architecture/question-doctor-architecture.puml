@@ -1,6 +1,7 @@
 @startuml question-doctor-architecture
 !include <awslib20/AWSCommon>
 !include <awslib20/General/User>
+!include <awslib20/FrontEndWebMobile/Amplify>
 !include <awslib20/NetworkingContentDelivery/APIGateway>
 !include <awslib20/Compute/Lambda>
 !include <awslib20/Database/DynamoDB>
@@ -21,9 +22,16 @@ skinparam rectangle {
 }
 left to right direction
 
-User(caller, "Caller", "content team or generator")
+User(browser, "Browser user", "exam author or judge")
+User(caller, "API caller", "content team or generator")
 
 rectangle "AWS account, eu-west-1" as acct #FFFFFF {
+
+  rectangle "Amplify Gen 3 environment (themed frontend)" as amp #EEF6EE {
+    Amplify(host, "Hosting + /api server", "React app + Node proxy, verified users only")
+    rectangle "Amplify auth\nemail + password,\nemail verification required" as auth #FFFFFF
+  }
+  Bedrock(narr, "Nova Pro (narrator)", "rewords feedback, never the verdict")
 
   APIGateway(api, "API Gateway", "3 routes, IAM (SigV4) only")
   Lambda(inspapi, "Inspection API", "validate, persist, async start")
@@ -32,7 +40,7 @@ rectangle "AWS account, eu-west-1" as acct #FFFFFF {
 
   rectangle "Inspection runner (Lambda, no retries)" as runnerbox #F4F7FA {
     Lambda(runner, "Runner", "server-owned parameters")
-    rectangle "Verdict code (deterministic)\nverdict, citation checks,\nretry budget" as core #FFF4E5
+    rectangle "Verdict code (deterministic Kotlin)\nverdict, citation checks,\nretry budget" as core #FFF4E5
   }
 
   rectangle "Bedrock Guardrail" as gr #F4F7FA {
@@ -55,6 +63,10 @@ rectangle "AWS account, eu-west-1" as acct #FFFFFF {
   CloudWatch(cw, "CloudWatch", "spans, logs, alarms")
 }
 
+browser --> host : "HTTPS"
+host --> auth : "session check"
+host --> api : "SigV4 via invoker role\nexecute-api:Invoke only"
+host --> narr : "InvokeModel, EU profile only"
 caller --> api : "SigV4"
 api --> inspapi
 inspapi --> table : "input validated\nbefore persisting"
@@ -74,5 +86,6 @@ core --> table : "R4 original kept unchanged\nverdict never from agent prose"
 harness ..> cw : spans
 gw ..> cw : "allow/deny decisions"
 runner ..> cw : "content-free logs"
+host ..> cw : "content-free access logs"
 table .. kms
 @enduml

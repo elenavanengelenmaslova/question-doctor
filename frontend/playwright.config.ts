@@ -73,6 +73,12 @@ export default defineConfig({
       },
     },
     {
+      // Kiroween demo: the local build (localhost:5174, real API and narrator). Paid; run on approval only.
+      name: "demo-kiroween",
+      testMatch: /demo\/kiroween\.spec\.ts/,
+      use: { baseURL: "http://localhost:5174", viewport: { width: 1920, height: 1080 }, video: video1080, trace: "off", screenshot: "off" },
+    },
+    {
       name: "demo-live",
       testMatch: /demo\/walkthrough\.spec\.ts/,
       timeout: 10 * 60 * 1000,

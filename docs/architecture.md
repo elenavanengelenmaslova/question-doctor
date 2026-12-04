@@ -140,36 +140,16 @@ AgentCore Runtime (we have no custom loop to host), Koog, and any additional age
 
 ### Request topology
 
-```mermaid
-flowchart TB
-    Caller[Caller - content team or question generator]
-    APIGW[API Gateway REST - AWS_IAM SigV4]
-    ORCH[Orchestrator Lambda - Kotlin ARM64 SnapStart]
-    HARNESS[AgentCore Harness - managed loop, allowlisted tools]
-    GW[AgentCore Gateway - MCP, AWS_IAM]
-    PE[Policy Engine - plain Cedar, ENFORCE, default-deny]
-    T1[review_question Lambda - reuses ReviewQuestionUseCase]
-    T2[validate_question_structure Lambda - no model]
-    T3[fetch_reference_chunk Lambda - scope-checked]
-    T4[revalidate_corrected_question Lambda]
-    BR[Amazon Bedrock - Converse]
-    STORE[Inspection store - TTL, KMS]
-    OBS[CloudWatch - spans, policy decisions, metrics]
+![QuestionDoctor architecture](architecture/question-doctor-architecture.svg)
 
-    Caller -->|POST /v1/inspections| APIGW --> ORCH
-    ORCH -->|InvokeHarness, stripped overrides| HARNESS
-    HARNESS -->|tool calls only| GW
-    GW --> PE
-    PE -->|allow| T1 & T2 & T3 & T4
-    T1 --> BR
-    T4 --> BR
-    HARNESS --> BR
-    T3 --> STORE
-    ORCH --> STORE
-    ORCH -.->|ApplyGuardrail: input and output screening| GR[Bedrock Guardrail]
-    HARNESS -.-> OBS
-    PE -.-> OBS
-```
+Source: [`architecture/question-doctor-architecture.puml`](architecture/question-doctor-architecture.puml) (PNG alongside). Rule numbers R1–R9 match `agent-policies.md`.
+
+### Themed frontend (Amplify Gen 3, spec 09)
+
+- **Hosting and `/api` server.** Amplify Gen 3 serves the React app and a Node `/api` server. Every `/api` route except `/api/health` and `/api/config` requires an Amplify session with a verified email; an unverified session gets the same 401 as no session.
+- **Auth.** Amplify auth, email and password, sign-up open with email verification required (`amplify.jsonc`). Google sign-in is behind the `QD_GOOGLE_ENABLED` flag and not configured.
+- **Calls to the inspection API.** The server assumes an invoker role whose only permission is `execute-api:Invoke` on the inspection routes, and signs each call with SigV4. The browser never holds AWS credentials.
+- **Narrator.** `POST /api/narrate` accepts only `{ inspectionId, theme }`, fetches the stored report server-side and asks Nova Pro (EU inference profile, `bedrock:InvokeModel` only) to reword the feedback. It never changes the verdict, the question or the proposal, Professional is never narrated, and any failure shows the original wording. It has a kill switch, a per-user limit, an LRU cache keyed by a hash of the report, and content-free logs.
 
 The agent has exactly one way out of its microVM: the Gateway. Everything else is denied by
 configuration, policy, or IAM.
